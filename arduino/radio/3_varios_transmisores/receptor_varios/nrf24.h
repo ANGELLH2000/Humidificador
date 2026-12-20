@@ -1,5 +1,5 @@
 // nrf24.h: driver mínimo del nRF24L01+ escrito registro por registro.
-// Revista 02 de la serie Humidificador. Sin librerías de radio: solo SPI.
+// Entrega 03 de la serie Moray. Sin librerías de radio: solo SPI.
 // Para llevarlo a otro microcontrolador cambia las cinco funciones de la
 // sección "1. Lo único que depende del microcontrolador".
 #pragma once
@@ -19,6 +19,8 @@ const uint8_t W_TX_PAYLOAD = 0xA0;  // 1010 0000
 const uint8_t FLUSH_TX     = 0xE1;  // 1110 0001
 const uint8_t FLUSH_RX     = 0xE2;  // 1110 0010
 const uint8_t NOP          = 0xFF;  // 1111 1111
+const uint8_t R_RX_PL_WID   = 0x60;  // 0110 0000: largo del paquete (largo dinámico)
+const uint8_t W_ACK_PAYLOAD = 0xA8;  // 1010 1PPP: respuesta para el ACK del tubo PPP
 
 // ---------- Direcciones de registros
 const uint8_t CONFIG      = 0x00;

@@ -1,5 +1,5 @@
 // receptor_varios.ino: un receptor que escucha a dos transmisores a la vez.
-// Revista 02 de la serie Humidificador. Va con transmisor_1 y transmisor_2.
+// Entrega 03 de la serie Moray. Va con transmisor_1 y transmisor_2.
 // El chip tiene 6 tubos (MultiCeiver). Aquí se abren dos:
 //   tubo 1 = HUM01 (transmisor 1)    tubo 2 = HUM02 (transmisor 2)
 // Los tubos 2 a 5 comparten los 4 primeros caracteres con el tubo 1 y solo
@@ -8,10 +8,12 @@
 // Muestra de quién llegó cada paquete. LEDs en D5, D6 y D7 como en receptor.ino.
 #include "nrf24.h"
 
-struct Mensaje {          // el mismo molde que en los transmisores
-  uint16_t numero;
-  char texto[14];
-};
+struct Mensaje {          // el mismo molde que en el transmisor
+  uint16_t numero;        // 2 bytes: cuenta los mensajes
+  int16_t  temp;          // 2 bytes: temperatura en décimas de °C (235 = 23.5 °C)
+  uint8_t  humedad;       // 1 byte:  humedad relativa en %
+  char     texto[11];     // 11 bytes: orden o texto, 10 letras y un 0 al final
+};                        // 2 + 2 + 1 + 11 = 16 bytes
 
 Mensaje msg;
 uint16_t esperado[6];                  // un contador por tubo
@@ -48,6 +50,20 @@ void obedecer(const char *t) {
   }
 }
 
+// Escribe "23.5 °C  61 %" en el monitor serie.
+void imprimir_medida(int16_t t, uint8_t h) {
+  if (t < 0) {
+    Serial.print('-');
+    t = -t;
+  }
+  Serial.print(t / 10);
+  Serial.print('.');
+  Serial.print(t % 10);
+  Serial.print(F(" °C  "));
+  Serial.print(h);
+  Serial.print(F(" %"));
+}
+
 void setup() {
   Serial.begin(115200);
   for (uint8_t i = 0; i < 3; i++) pinMode(LEDS[i], OUTPUT);
@@ -67,7 +83,7 @@ void loop() {
   while (!(nrf_leer(FIFO_STATUS) & 0x01)) {
     uint8_t tubo = (nrf_comando(NOP) >> 1) & 0x07;   // RX_P_NO del primero en la FIFO
     nrf_bloque(R_RX_PAYLOAD, (uint8_t *)&msg, ANCHO, true);
-    msg.texto[13] = 0;
+    msg.texto[10] = 0;
     if (tubo > 5) continue;
     if (!primero[tubo] && msg.numero > esperado[tubo]) {
       Serial.print(F("  (de T"));
@@ -88,9 +104,14 @@ void loop() {
     Serial.print(tubo);
     Serial.print(F(")  #"));
     Serial.print(msg.numero);
-    Serial.print(F("  \""));
-    Serial.print(msg.texto);
-    Serial.println(F("\""));
+    Serial.print(F("  "));
+    imprimir_medida(msg.temp, msg.humedad);
+    if (msg.texto[0]) {
+      Serial.print(F("  \""));
+      Serial.print(msg.texto);
+      Serial.print(F("\""));
+    }
+    Serial.println();
     obedecer(msg.texto);
   }
   nrf_escribir(STATUS, RX_DR);

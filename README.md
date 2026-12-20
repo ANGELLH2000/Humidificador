@@ -1,12 +1,13 @@
-# Humidificador ultrasónico inteligente
+# Moray
 
-Humidificador ultrasónico con un sistema inteligente para cuidar una planta, diseñado desde cero y entendiendo cada parte: desde el circuito que excita la pastilla piezoeléctrica hasta la carcasa.
+Red de módulos con Arduino que cuidan plantas, con un cerebro central que decide cómo proceder. Cada módulo se diseña desde cero y entendiendo cada parte, desde el circuito hasta la carcasa.
+
+El nombre viene de Moray, en Cusco: andenes incas en círculo donde cada nivel tiene su propio clima. En este proyecto, cada módulo es un andén y el cerebro central coordina a todos.
 
 ## Estado actual
 
-- **Pastilla:** piezoeléctrica de malla de 16 mm, con resonancia entre 108 y 110 kHz.
-- **Driver:** señal PWM generada con Arduino, un par de transistores NPN/PNP que maneja la compuerta de un MOSFET, y una etapa LC resonante que entrega la tensión a la pastilla. Funciona y produce niebla.
-- **Comunicación:** enlace de radio de 2.4 GHz con el módulo nRF24L01+ (canal 76, 250 kbps, 0 dBm), con un driver propio sobre SPI, sin librerías de radio. Probado entre dos Arduinos de un piso a otro, sin paquetes perdidos.
+- **Módulo de niebla (humidificador ultrasónico):** pastilla piezoeléctrica de malla de 16 mm, con resonancia entre 108 y 110 kHz. Señal PWM generada con Arduino, un par de transistores NPN/PNP que maneja la compuerta de un MOSFET, y una etapa LC resonante que entrega la tensión a la pastilla. Funciona y produce niebla.
+- **Módulo de radio:** enlace de 2.4 GHz con el módulo nRF24L01+ (canal 76, 250 kbps, 0 dBm), con un driver propio sobre SPI, sin librerías de radio. Probado entre dos Arduinos de un piso a otro, sin paquetes perdidos.
 
 ## Pendientes
 
@@ -29,5 +30,6 @@ Humidificador ultrasónico con un sistema inteligente para cuidar una planta, di
 
 Aquí se irá registrando cada avance con su fecha.
 
-- **18 dic 2026:** el excitador del piezo funciona y produce niebla. Publicada la [revista 01, módulo de niebla](revistas/01-modulo-niebla/revista-01-excitador-piezo.pdf), y el programa [`arduino/excitador/excitador.ino`](arduino/excitador/excitador.ino).
-- **19 dic 2026:** dos Arduinos se comunican por radio con el nRF24L01+. Publicada la [revista 02, módulo de radio](revistas/02-modulo-radio/revista-02-radio-nrf24.pdf), y los programas en [`arduino/radio/`](arduino/radio/): mensajes con LEDs, medidor de señal y varios transmisores con un receptor.
+- **18 dic 2026:** el excitador del piezo funciona y produce niebla. Publicada la revista del módulo de niebla y el programa [`arduino/excitador/excitador.ino`](arduino/excitador/excitador.ino).
+- **19 dic 2026:** dos Arduinos se comunican por radio con el nRF24L01+. Publicada la revista del módulo de radio y los programas en [`arduino/radio/`](arduino/radio/).
+- **20 dic 2026:** el proyecto pasa a llamarse Moray. Las revistas se renumeran: la [entrega 02, módulo de niebla](revistas/02-modulo-niebla/revista-02-excitador-piezo.pdf) y la [entrega 03, módulo de radio](revistas/03-modulo-radio/revista-03-radio-nrf24.pdf), que ahora manda temperatura y humedad simuladas y suma el ejemplo en que el receptor responde. La entrega 01, que presenta el proyecto completo, llega al final.

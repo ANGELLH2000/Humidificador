@@ -1,15 +1,18 @@
 // receptor.ino: lado que escucha (PRX), con acuse de recibo (ACK) y tres LEDs.
-// Revista 02 de la serie Humidificador.
-// Muestra cada paquete que llega y avisa si se saltó algún número.
+// Entrega 03 de la serie Moray.
+// Muestra la temperatura y la humedad de cada paquete que llega y avisa si se
+// saltó algún número.
 // LEDs en D5, D6 y D7, cada uno con una resistencia de 220 a 330 ohm a GND.
 // Si el texto que llega es D5, D6 o D7, ese LED cambia de estado.
 // Si llega "apagar", se apagan los tres. Monitor serie a 115200 baudios.
 #include "nrf24.h"
 
 struct Mensaje {          // el mismo molde que en el transmisor
-  uint16_t numero;
-  char texto[14];
-};
+  uint16_t numero;        // 2 bytes: cuenta los mensajes
+  int16_t  temp;          // 2 bytes: temperatura en décimas de °C (235 = 23.5 °C)
+  uint8_t  humedad;       // 1 byte:  humedad relativa en %
+  char     texto[11];     // 11 bytes: orden o texto, 10 letras y un 0 al final
+};                        // 2 + 2 + 1 + 11 = 16 bytes
 
 Mensaje msg;
 uint16_t esperado = 0;
@@ -46,6 +49,20 @@ void obedecer(const char *t) {
   }
 }
 
+// Escribe "23.5 °C  61 %" en el monitor serie.
+void imprimir_medida(int16_t t, uint8_t h) {
+  if (t < 0) {
+    Serial.print('-');
+    t = -t;
+  }
+  Serial.print(t / 10);
+  Serial.print('.');
+  Serial.print(t % 10);
+  Serial.print(F(" °C  "));
+  Serial.print(h);
+  Serial.print(F(" %"));
+}
+
 void setup() {
   Serial.begin(115200);
   for (uint8_t i = 0; i < 3; i++) pinMode(LEDS[i], OUTPUT);
@@ -66,7 +83,7 @@ void loop() {
   uint8_t tubo = (st >> 1) & 0x07;               // RX_P_NO
   while (!(nrf_leer(FIFO_STATUS) & 0x01)) {      // mientras RX_EMPTY = 0
     nrf_bloque(R_RX_PAYLOAD, (uint8_t *)&msg, ANCHO, true);
-    msg.texto[13] = 0;                           // por si llega basura
+    msg.texto[10] = 0;                           // por si llega basura
     if (!primero && msg.numero != esperado) {     // se saltó algún número
       if (msg.numero < esperado) {
         Serial.println(F("  (el transmisor se reinició)"));
@@ -88,9 +105,14 @@ void loop() {
     Serial.print(tubo);
     Serial.print(F("  #"));
     Serial.print(msg.numero);
-    Serial.print(F("  \""));
-    Serial.print(msg.texto);
-    Serial.println(F("\""));
+    Serial.print(F("  "));
+    imprimir_medida(msg.temp, msg.humedad);
+    if (msg.texto[0]) {
+      Serial.print(F("  \""));
+      Serial.print(msg.texto);
+      Serial.print(F("\""));
+    }
+    Serial.println();
     obedecer(msg.texto);
   }
   nrf_escribir(STATUS, RX_DR);                   // suelta la línea IRQ

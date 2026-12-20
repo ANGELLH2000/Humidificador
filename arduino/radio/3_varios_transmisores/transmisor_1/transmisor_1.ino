@@ -1,7 +1,8 @@
 // transmisor_1.ino: uno de varios transmisores que hablan con un mismo receptor.
-// Revista 02 de la serie Humidificador. Va con receptor_varios.ino.
+// Entrega 03 de la serie Moray. Va con receptor_varios.ino.
 // transmisor_1 y transmisor_2 son iguales salvo la línea SOY: 1 o 2.
-// Cada segundo envía un paquete de 16 bytes: número (2 bytes) y texto (14).
+// Cada segundo envía un paquete de 16 bytes: número, temperatura y humedad
+// (simuladas, sin sensor) y un texto corto.
 // Si escribes un texto en el monitor serie y presionas Enter, lo envía en ese
 // momento. Con el receptor de los LEDs, escribe D5, D6 o D7 para cambiar un LED.
 // Monitor serie a 115200 baudios, con "Nueva línea".
@@ -10,16 +11,20 @@
 const uint8_t SOY = 1;                 // número de este transmisor: 1 a 4
 uint8_t mi_dir[5];                     // HUM01, HUM02...: el último carácter es SOY
 
-struct Mensaje {          // 16 bytes = ANCHO
-  uint16_t numero;        // en el aire va el byte bajo primero
-  char texto[14];         // 13 letras como máximo y un 0 al final
-};
+struct Mensaje {          // 16 bytes = ANCHO, en el aire el byte bajo primero
+  uint16_t numero;        // 2 bytes: cuenta los mensajes
+  int16_t  temp;          // 2 bytes: temperatura en décimas de °C (235 = 23.5 °C)
+  uint8_t  humedad;       // 1 byte:  humedad relativa en %
+  char     texto[11];     // 11 bytes: orden o texto, 10 letras y un 0 al final
+};                        // 2 + 2 + 1 + 11 = 16 bytes
 
 Mensaje msg;
-char pendiente[14] = "hola";           // texto que irá en el próximo paquete
+char pendiente[11] = "";               // texto que irá en el próximo paquete
 bool hay_texto = false;                // true: enviar ya, sin esperar el segundo
 uint8_t largo = 0;
-char linea[14];
+int16_t temp_sim = 205 + 20 * SOY;                 // temperatura simulada, en décimas de °C
+uint8_t hum_sim = 60;                  // humedad simulada, en %
+char linea[11];
 unsigned long ultimo = 0;
 unsigned int enviados = 0, perdidos = 0;
 
@@ -60,8 +65,33 @@ int enviar(Mensaje *m) {
   return -1;
 }
 
+// SIMULADO: no hay sensor. La temperatura y la humedad cambian un poco en cada
+// mensaje, como lo harían en una habitación. En el proyecto final, aquí se
+// leerá el sensor real, y lo demás del programa queda igual.
+void medir(Mensaje *m) {
+  temp_sim = constrain(temp_sim + random(-2, 3), 180, 300);   // ±0.2 °C, 18 a 30 °C
+  hum_sim  = constrain(hum_sim + random(-1, 2), 40, 80);      // ±1 %, 40 a 80 %
+  m->temp = temp_sim;
+  m->humedad = hum_sim;
+}
+
+// Escribe "23.5 °C  61 %" en el monitor serie.
+void imprimir_medida(int16_t t, uint8_t h) {
+  if (t < 0) {
+    Serial.print('-');
+    t = -t;
+  }
+  Serial.print(t / 10);
+  Serial.print('.');
+  Serial.print(t % 10);
+  Serial.print(F(" °C  "));
+  Serial.print(h);
+  Serial.print(F(" %"));
+}
+
 void setup() {
   Serial.begin(115200);
+  randomSeed(analogRead(A0));          // A0 al aire: una semilla distinta en cada placa
   Serial.print(F("TRANSMISOR "));
   Serial.print(SOY);
   Serial.println(F("  nRF24L01+  canal 76 (2476 MHz)  250 kbps"));
@@ -85,7 +115,7 @@ void loop() {
         hay_texto = true;
         largo = 0;
       }
-    } else if (largo < 13) {
+    } else if (largo < 10) {
       linea[largo++] = c;
     }
   }
@@ -93,15 +123,21 @@ void loop() {
   if (hay_texto || millis() - ultimo >= 1000) {
     ultimo = millis();
     msg.numero++;
+    medir(&msg);                         // temperatura y humedad (simuladas)
     memset(msg.texto, 0, sizeof(msg.texto));
     strcpy(msg.texto, pendiente);
     int r = enviar(&msg);
     enviados++;
     Serial.print(F("#"));
     Serial.print(msg.numero);
-    Serial.print(F("  \""));
-    Serial.print(msg.texto);
-    Serial.print(F("\"  "));
+    Serial.print(F("  "));
+    imprimir_medida(msg.temp, msg.humedad);
+    if (msg.texto[0]) {
+      Serial.print(F("  \""));
+      Serial.print(msg.texto);
+      Serial.print(F("\""));
+    }
+    Serial.print(F("  "));
     if (r >= 0) {
       Serial.print(F("ACK recibido, reintentos: "));
       Serial.println(r);
@@ -115,7 +151,7 @@ void loop() {
     } else {
       Serial.println(F("ERROR: IRQ no bajó. Revisa el cable de IRQ (D2)."));
     }
-    strcpy(pendiente, "hola");          // vuelve al texto de siempre
+    pendiente[0] = 0;                   // el próximo va sin texto
     hay_texto = false;
   }
 }

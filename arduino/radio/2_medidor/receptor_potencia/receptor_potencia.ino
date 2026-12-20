@@ -1,5 +1,5 @@
 // receptor_potencia.ino: mide qué tan fuerte llega la señal.
-// Revista 02 de la serie Humidificador. Va con transmisor_potencia.ino,
+// Entrega 03 de la serie Moray. Va con transmisor_potencia.ino,
 // que alterna P-18, P-12, P-6 y P0 cada 250 ms.
 // Cada 2 segundos imprime UNA línea con el resumen y muestra el nivel en los
 // LEDs de D5, D6 y D7, como una barrita. Monitor serie a 115200 baudios.

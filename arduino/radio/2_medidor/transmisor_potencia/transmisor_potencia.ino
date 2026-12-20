@@ -1,5 +1,5 @@
 // transmisor_potencia.ino: transmisor para medir la fuerza de la señal.
-// Revista 02 de la serie Humidificador. Va con receptor_potencia.ino.
+// Entrega 03 de la serie Moray. Va con receptor_potencia.ino.
 // Cada 250 ms envía un paquete con una potencia distinta: -18, -12, -6 y 0 dBm,
 // y escribe en el texto cuál usó ("P-18", "P-12", "P-6", "P0").
 // Funciona SIN ACK: el ACK borraría el bit RPD del receptor antes de leerlo.
