@@ -9,7 +9,7 @@ Estas revistas son material de estudio y de construcción; no reemplazan la docu
 
 | N.º | Módulo | Revista | Contenido |
 |---|---|---|---|
-| 01 | Presentación de Moray | Llega al final | La historia del nombre, la idea de la red de módulos con un cerebro central y lo que va a cuidar |
+| 01 | Presentación de Moray | En preparación | La historia del nombre, la idea de la red de módulos con un cerebro central y lo que va a cuidar |
 | 02 | Niebla (excitador del piezo) | [revista-02-excitador-piezo.pdf](02-modulo-niebla/revista-02-excitador-piezo.pdf) | Excitador de 108 kHz para una pastilla nebulizadora ultrasónica: resonancia, driver con transistores y MOSFET IRF540N, bobina de 1 mH, programa con Arduino y lista de compras |
 | 03 | Radio (comunicación) | [revista-03-radio-nrf24.pdf](03-modulo-radio/revista-03-radio-nrf24.pdf) | Dos Arduinos que hablan por radio con el nRF24L01+: banda de 2.4 GHz, bus SPI, registros, paquete Enhanced ShockBurst con CRC y acuse de recibo, temperatura y humedad simuladas con LEDs, medidor de señal, varios transmisores con un receptor, respuestas del receptor dentro del acuse y lista de compras |
 
