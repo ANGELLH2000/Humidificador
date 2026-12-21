@@ -8,12 +8,14 @@ El nombre viene de Moray, en Cusco: andenes incas en círculo donde cada nivel t
 
 - **Módulo de niebla (humidificador ultrasónico):** pastilla piezoeléctrica de malla de 16 mm, con resonancia entre 108 y 110 kHz. Señal PWM generada con Arduino, un par de transistores NPN/PNP que maneja la compuerta de un MOSFET, y una etapa LC resonante que entrega la tensión a la pastilla. Funciona y produce niebla.
 - **Módulo de radio:** enlace de 2.4 GHz con el módulo nRF24L01+ (canal 76, 250 kbps, 0 dBm), con un driver propio sobre SPI, sin librerías de radio. Probado entre dos Arduinos de un piso a otro, sin paquetes perdidos.
+- **Sensores de la planta:** SHT31 para el aire (I2C hecho a mano), sensor capacitivo para la humedad del suelo, con su electrónica protegida con resina, y nivel de agua con dos electrodos, en dos alternativas: medido por el Arduino o con un circuito propio (CD40106B y LM393) que entrega una señal digital.
 
 ## Pendientes
 
 - [x] Generación del PWM a la frecuencia de resonancia
 - [x] Comunicación por radio entre dos Arduinos (nRF24L01+)
-- [ ] Sensores para cuidar la planta
+- [x] Sensores para cuidar la planta (aire, suelo y nivel de agua)
+- [ ] Ampliaciones: luz, radiación UV y pH del suelo
 - [ ] Diseño de la carcasa
 
 ## Estructura del repositorio
@@ -33,3 +35,4 @@ Aquí se irá registrando cada avance con su fecha.
 - **18 dic 2026:** el excitador del piezo funciona y produce niebla. Publicada la revista del módulo de niebla y el programa [`arduino/excitador/excitador.ino`](arduino/excitador/excitador.ino).
 - **19 dic 2026:** dos Arduinos se comunican por radio con el nRF24L01+. Publicada la revista del módulo de radio y los programas en [`arduino/radio/`](arduino/radio/).
 - **20 dic 2026:** el proyecto pasa a llamarse Moray. Las revistas se renumeran: la [entrega 02, módulo de niebla](revistas/02-modulo-niebla/revista-02-excitador-piezo.pdf) y la [entrega 03, módulo de radio](revistas/03-modulo-radio/revista-03-radio-nrf24.pdf), que ahora manda temperatura y humedad simuladas y suma el ejemplo en que el receptor responde.
+- **21 dic 2026:** publicada la [entrega 04, sensores](revistas/04-modulo-sensores/revista-04-sensores.pdf), con sus programas en [`arduino/sensores/`](arduino/sensores/), y la [entrega 05, ampliaciones](revistas/05-ampliaciones/revista-05-ampliaciones.pdf) (luz, radiación UV y pH del suelo), con sus programas de prueba en [`arduino/ampliaciones/`](arduino/ampliaciones/).
