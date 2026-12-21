@@ -12,5 +12,3 @@ Programas de la [entrega 03 de Moray](../../revistas/03-modulo-radio/revista-03-
 Cada programa va en una carpeta con su mismo nombre, junto con su copia de `nrf24.h` (todas son iguales). Abre el `.ino` en el IDE de Arduino y `nrf24.h` aparece como segunda pestaña.
 
 Todas las placas de un enlace deben llevar programas de esta misma versión: la dirección y el paquete de datos cambiaron entre versiones de la revista.
-
-Los programas de las carpetas 1, 3 y 4 en esta versión solo se probaron en un simulador; el enlace base a 250 kbps y el medidor de señal se probaron en placas reales.
