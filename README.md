@@ -1,4 +1,7 @@
-# Moray
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="marca/cabecera-oscura.png">
+  <img alt="Moray. Cada planta, su clima. Red de módulos que cuidan tus plantas." src="marca/cabecera-clara.png" width="100%">
+</picture>
 
 Red de módulos con Arduino que cuidan plantas, con un cerebro central que decide cómo proceder. Cada módulo se diseña desde cero y entendiendo cada parte, desde el circuito hasta la carcasa.
 
@@ -26,6 +29,7 @@ El nombre viene de Moray, en Cusco: andenes incas en círculo donde cada nivel t
 | `circuito/` | Esquemáticos, simulaciones y PCB |
 | `arduino/` | Código para generar el PWM, comunicar los módulos por radio y leer los sensores |
 | `carcasa/` | Modelos 3D y planos de la carcasa |
+| `marca/` | Logo de Moray y cabecera de este README, en versión clara y oscura |
 | `revistas/` | Serie de revistas para entender y construir cada módulo desde cero, paso a paso (una por módulo) |
 
 ## Avances
@@ -37,3 +41,4 @@ Aquí se irá registrando cada avance con su fecha.
 - **20 dic 2026:** el proyecto pasa a llamarse Moray. Las revistas se renumeran: la [entrega 02, módulo de niebla](revistas/02-modulo-niebla/revista-02-excitador-piezo.pdf) y la [entrega 03, módulo de radio](revistas/03-modulo-radio/revista-03-radio-nrf24.pdf), que ahora manda temperatura y humedad simuladas y suma el ejemplo en que el receptor responde.
 - **21 dic 2026:** publicada la [entrega 04, sensores](revistas/04-modulo-sensores/revista-04-sensores.pdf), con sus programas en [`arduino/sensores/`](arduino/sensores/), y la [entrega 05, ampliaciones](revistas/05-ampliaciones/revista-05-ampliaciones.pdf) (luz, radiación UV y pH del suelo), con sus programas de prueba en [`arduino/ampliaciones/`](arduino/ampliaciones/).
 - **21 dic 2026:** la entrega 04 suma la medición de cuánta agua hay en el depósito: el programa [`nivel_tanque`](arduino/sensores/3_nivel/nivel_tanque/) con la alternativa A, y una salida analógica en el circuito de la alternativa B. Los dos guían la calibración por el monitor serie.
+- **22 dic 2026:** Moray tiene logo e identidad propia: un sello con cuatro andenes y tres brotes, y la frase "Cada planta, su clima". Se estrenan en la cabecera de este README y en las portadas de las cuatro revistas.
