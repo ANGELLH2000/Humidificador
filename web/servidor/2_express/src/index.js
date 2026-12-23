@@ -13,7 +13,13 @@ app.get("/api/salud", (req, res) => {
   res.json({ ok: true, mensaje: "Servidor de Moray funcionando" });
 });
 
-await conectarDB();
+try {
+  await conectarDB();
+} catch (error) {
+  console.error("No se pudo conectar a MongoDB:", error.message);
+  process.exit(1);
+}
+
 app.listen(PUERTO, () => {
   console.log(`Servidor en http://localhost:${PUERTO}`);
 });

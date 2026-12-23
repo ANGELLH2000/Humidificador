@@ -16,5 +16,8 @@
     "bcryptjs": "^3.0.3",
     "jsonwebtoken": "^9.0.3"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22.24.0"
+  }
 }

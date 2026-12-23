@@ -12,7 +12,7 @@ Aquí está el código, en tres pasos. Cada paso es un servidor completo que fun
 
 ## Para arrancar un paso
 
-Necesitas Node.js 20 o más nuevo y tu cadena de conexión de MongoDB Atlas.
+Necesitas Node.js 22.24.0 o más nuevo y tu cadena de conexión de MongoDB Atlas.
 
 ```shell
 git clone https://github.com/ANGELLH2000/Moray.git
@@ -22,6 +22,6 @@ npm install
 npm run dev
 ```
 
-Antes de `npm install`, abre `.env` y cambia los valores de ejemplo por los tuyos.
+Antes de `npm run dev`, abre `.env` y cambia los valores de ejemplo por los tuyos. Para salir del servidor, pulsa Ctrl+C.
 
 El `.env` tiene tus contraseñas y nunca se sube a GitHub: el `.gitignore` del repositorio lo deja fuera, junto con `node_modules`.

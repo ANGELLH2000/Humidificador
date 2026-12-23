@@ -12,5 +12,8 @@
     "mongodb": "^8.0.0",
     "dotenv": "^18.0.10"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=22.24.0"
+  }
 }
