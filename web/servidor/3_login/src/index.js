@@ -4,8 +4,8 @@ import cors from "cors";
 import { conectarDB } from "./config/db.js";
 import authRoutes from "./routes/auth.js";
 
-if (!process.env.JWT_SECRET) {
-  console.error("Falta JWT_SECRET en el archivo .env");
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 64) {
+  console.error("Falta JWT_SECRET en el archivo .env o tiene menos de 64 caracteres");
   process.exit(1);
 }
 
