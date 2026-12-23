@@ -26,7 +26,6 @@ El nombre viene de Moray, en Cusco: andenes incas en círculo donde cada nivel t
 | Carpeta | Contenido |
 |---|---|
 | `teoria/` | Apuntes y cálculos: resonancia LC, funcionamiento del piezo, drivers MOSFET |
-| `circuito/` | Esquemáticos, simulaciones y PCB |
 | `arduino/` | Código para generar el PWM, comunicar los módulos por radio y leer los sensores |
 | `carcasa/` | Modelos 3D y planos de la carcasa |
 | `web/` | Servidor en Node.js que conecta las centrales y la página con la base de datos en MongoDB Atlas |
