@@ -1,0 +1,16 @@
+{
+  "name": "moray-servidor-1-conexion",
+  "version": "1.0.0",
+  "description": "Moray, paso 1: conexión a MongoDB Atlas",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "mongodb": "^8.0.0",
+    "dotenv": "^18.0.10"
+  },
+  "private": true
+}

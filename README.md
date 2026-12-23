@@ -29,6 +29,7 @@ El nombre viene de Moray, en Cusco: andenes incas en círculo donde cada nivel t
 | `circuito/` | Esquemáticos, simulaciones y PCB |
 | `arduino/` | Código para generar el PWM, comunicar los módulos por radio y leer los sensores |
 | `carcasa/` | Modelos 3D y planos de la carcasa |
+| `web/` | Servidor en Node.js que conecta las centrales y la página con la base de datos en MongoDB Atlas |
 | `marca/` | Logo de Moray y cabecera de este README, en versión clara y oscura |
 | `revistas/` | Serie de revistas para entender y construir cada módulo desde cero, paso a paso (una por módulo) |
 
@@ -42,3 +43,4 @@ Aquí se irá registrando cada avance con su fecha.
 - **21 dic 2026:** publicada la [entrega 04, sensores](revistas/04-modulo-sensores/revista-04-sensores.pdf), con sus programas en [`arduino/sensores/`](arduino/sensores/), y la [entrega 05, ampliaciones](revistas/05-ampliaciones/revista-05-ampliaciones.pdf) (luz, radiación UV y pH del suelo), con sus programas de prueba en [`arduino/ampliaciones/`](arduino/ampliaciones/).
 - **21 dic 2026:** la entrega 04 suma la medición de cuánta agua hay en el depósito: el programa [`nivel_tanque`](arduino/sensores/3_nivel/nivel_tanque/) con la alternativa A, y una salida analógica en el circuito de la alternativa B. Los dos guían la calibración por el monitor serie.
 - **22 dic 2026:** Moray tiene logo e identidad propia: un sello con cuatro andenes y tres brotes, y la frase "Cada planta, su clima". Se estrenan en la cabecera de este README y en las portadas de las cuatro revistas.
+- **23 dic 2026:** primer servidor web de Moray, en [`web/servidor/`](web/servidor/): conexión a MongoDB Atlas, servidor con Express y cuentas de usuario con registro, ingreso y pase de sesión, en tres pasos que se pueden probar por separado.
