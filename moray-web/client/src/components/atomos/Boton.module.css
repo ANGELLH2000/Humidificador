@@ -1,0 +1,20 @@
+.boton {
+  min-height: var(--moray-alto-control);
+  padding: 0 18px;
+  border-radius: var(--moray-radio);
+  font: 600 16px var(--moray-letra-texto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: filter 0.15s;
+}
+.boton:hover { filter: brightness(1.08); }
+.boton:focus-visible { outline: 3px solid var(--moray-dato); outline-offset: 2px; }
+.boton:disabled { opacity: 0.5; cursor: not-allowed; }
+.principal { background: var(--moray-verde); color: var(--moray-blanco); }
+.secundario { background: var(--moray-blanco); color: var(--moray-tinta); border-color: var(--moray-borde); }
+.punteado { background: transparent; color: var(--moray-verde); border: 2px dashed var(--moray-borde); }
+.ancho { width: 100%; }

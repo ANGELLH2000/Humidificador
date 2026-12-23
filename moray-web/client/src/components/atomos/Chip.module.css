@@ -1,0 +1,12 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font: 600 13px var(--moray-letra-texto);
+  white-space: nowrap;
+}
+.claro { background: var(--moray-blanco); color: var(--moray-verde); box-shadow: inset 0 0 0 1px var(--moray-linea); }
+.brote { background: var(--moray-brote); color: var(--moray-verde); }
+.dato { background: var(--moray-dato); color: var(--moray-blanco); }

@@ -1,0 +1,10 @@
+// Todos los átomos en un solo lugar, para traerlos así:
+// import { Boton, Chip } from '../components/atomos'
+export { default as Boton } from './Boton'
+export { default as Campo } from './Campo'
+export { default as Casilla } from './Casilla'
+export { default as PuntoEstado } from './PuntoEstado'
+export { default as IconoCentral } from './IconoCentral'
+export { default as IconoMaceta } from './IconoMaceta'
+export { default as Chip } from './Chip'
+export { default as EspacioLibre } from './EspacioLibre'

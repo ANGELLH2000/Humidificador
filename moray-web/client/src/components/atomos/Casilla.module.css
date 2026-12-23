@@ -1,0 +1,10 @@
+.casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 400 14px var(--moray-letra-texto);
+  color: var(--moray-tinta);
+  cursor: pointer;
+}
+.cuadro { width: 18px; height: 18px; accent-color: var(--moray-verde); margin: 0; }

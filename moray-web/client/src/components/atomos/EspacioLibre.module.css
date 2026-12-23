@@ -1,0 +1,10 @@
+.libre {
+  box-sizing: border-box;
+  border-radius: var(--moray-radio);
+  border: 2px dashed var(--moray-borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 12px var(--moray-letra-texto);
+  color: var(--moray-gris);
+}

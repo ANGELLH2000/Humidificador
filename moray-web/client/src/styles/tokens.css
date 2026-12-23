@@ -1,0 +1,31 @@
+/* Decisiones base (tokens) de la marca Moray. Todos los componentes usan estas variables:
+   si un color cambia aquí, cambia en toda la web. */
+:root {
+  /* colores */
+  --moray-verde: #1B3D26;   /* Verde Moray: lo principal */
+  --moray-brote: #D8F0A8;   /* Brote: opción elegida, detalles */
+  --moray-anden: #E3F0C4;   /* Andén: fondos suaves */
+  --moray-dato: #2E6DA4;    /* Dato: enlaces y lecturas */
+  --moray-tinta: #1F2B24;   /* Tinta: texto */
+  --moray-papel: #F6F5F1;   /* Papel: fondo de las pantallas */
+  --moray-blanco: #FFFFFF;
+  --moray-gris: #5C665F;    /* texto secundario */
+  --moray-borde: #B9C2B3;   /* bordes de campos y lugares libres */
+  --moray-linea: #DCE3D6;   /* líneas suaves */
+
+  /* estados */
+  --moray-bien: #2F8F46;
+  --moray-atencion: #B7791F;
+  --moray-problema: #B42318;
+  --moray-apagado: #9AA39C;
+
+  /* letras */
+  --moray-letra-titulo: 'Space Grotesk', system-ui, sans-serif;
+  --moray-letra-texto: 'Inter', system-ui, sans-serif;
+
+  /* esquinas y alturas */
+  --moray-radio-chico: 10px;
+  --moray-radio: 12px;
+  --moray-radio-grande: 16px;
+  --moray-alto-control: 48px;  /* botones y campos: cómodos para el dedo */
+}

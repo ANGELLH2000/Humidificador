@@ -1,0 +1,5 @@
+.punto { display: inline-block; flex: none; border-radius: 50%; }
+.bien { background: var(--moray-bien); }
+.atencion { background: var(--moray-atencion); }
+.problema { background: var(--moray-problema); }
+.apagado { background: var(--moray-apagado); }
