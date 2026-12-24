@@ -1,0 +1,18 @@
+.tarjeta {
+  background: var(--moray-papel);
+  border-radius: var(--moray-radio-grande);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  font-family: var(--moray-letra-texto);
+}
+.lugares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+.resumen { font-weight: 600; }
+.bien { color: var(--moray-verde); }
+.atencion { color: var(--moray-atencion); }
+.problema { color: var(--moray-problema); }
+.entrar { background: none; border: none; padding: 6px 0; font: 600 14px var(--moray-letra-texto); color: var(--moray-dato); cursor: pointer; }
+.entrar:hover { text-decoration: underline; }

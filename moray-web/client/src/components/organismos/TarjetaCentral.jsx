@@ -1,0 +1,40 @@
+import { EspacioLibre } from '../atomos'
+import { MAX_MACETAS } from '../atomos/limites'
+import { EncabezadoCentral, Maceta } from '../moleculas'
+import styles from './TarjetaCentral.module.css'
+
+function resumen(macetas) {
+  const problema = macetas.filter((m) => m.estado === 'problema').length
+  const atencion = macetas.filter((m) => m.estado === 'atencion').length
+  if (problema) return [`${problema} ${problema === 1 ? 'maceta necesita' : 'macetas necesitan'} ayuda`, 'problema']
+  if (atencion) return [`${atencion} ${atencion === 1 ? 'maceta pide' : 'macetas piden'} atención`, 'atencion']
+  return ['Todo bien', 'bien']
+}
+
+// Organismo TarjetaCentral = molécula EncabezadoCentral + 6 lugares (molécula Maceta o átomo EspacioLibre)
+// + un pie con el estado general y "Entrar". macetas es una lista de { nombre, planta, estado } (máximo 6).
+export default function TarjetaCentral({ nombre, minutos = 0, macetas = [], onEntrar, onElegirMaceta }) {
+  if (macetas.length > MAX_MACETAS && import.meta.env.DEV) {
+    console.warn(`TarjetaCentral: ${nombre} tiene ${macetas.length} macetas; solo se muestran ${MAX_MACETAS}.`)
+  }
+  const lista = macetas.slice(0, MAX_MACETAS)
+  const [textoResumen, estado] = resumen(lista)
+  return (
+    <article className={styles.tarjeta}>
+      <EncabezadoCentral nombre={nombre} minutos={minutos} macetas={lista.length} />
+      <div className={styles.lugares}>
+        {Array.from({ length: MAX_MACETAS }, (_, i) => {
+          const m = lista[i]
+          return m
+            ? <Maceta key={i} nombre={m.nombre} planta={m.planta} estado={m.estado}
+                onClick={onElegirMaceta ? () => onElegirMaceta(m, i) : undefined} />
+            : <EspacioLibre key={i} />
+        })}
+      </div>
+      <div className={styles.pie}>
+        <span className={`${styles.resumen} ${styles[estado]}`}>{textoResumen}</span>
+        {onEntrar && <button type="button" className={styles.entrar} onClick={onEntrar}>Entrar →</button>}
+      </div>
+    </article>
+  )
+}

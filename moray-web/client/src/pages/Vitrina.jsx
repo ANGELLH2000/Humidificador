@@ -1,17 +1,52 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre } from '../components/atomos'
+import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
+import { CampoConEtiqueta, EstadoConexion, Maceta, EncabezadoCentral, AvisoPaso } from '../components/moleculas'
+import { FormularioIngreso, MenuLateral, TarjetaCentral, Ambiente } from '../components/organismos'
+import { PlantillaPanel, PlantillaIngreso } from '../components/plantillas'
+import Inicio from './Inicio'
+import Ingreso from './Ingreso'
 import { FICHAS } from './fichasAtomos'
 import { FICHAS_MOLECULAS } from './fichasMoleculas'
-import { CampoConEtiqueta, EstadoConexion, Maceta, EncabezadoCentral, AvisoPaso } from '../components/moleculas'
-import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
+import { FICHAS_ORGANISMOS, FICHAS_PLANTILLAS, FICHAS_PAGINAS } from './fichasSuperiores'
 import styles from './Vitrina.module.css'
 
-// Vitrina de átomos: una ficha por átomo con su muestra en vivo, cómo se importa,
-// cómo se usa, sus props, características y límites.
+const PESTANAS = [
+  { id: 'atomos', texto: 'Átomos', fichas: FICHAS, nota: 'Las piezas más pequeñas: no se pueden partir sin que dejen de servir.' },
+  { id: 'moleculas', texto: 'Moléculas', fichas: FICHAS_MOLECULAS, nota: 'Cada molécula junta unos pocos átomos para cumplir una sola tarea.' },
+  { id: 'organismos', texto: 'Organismos', fichas: FICHAS_ORGANISMOS, nota: 'Secciones completas de la pantalla, hechas de moléculas, átomos y otros organismos.' },
+  { id: 'plantillas', texto: 'Plantillas', fichas: FICHAS_PLANTILLAS, nota: 'El plano de una pantalla: dónde va cada organismo, sin datos reales.' },
+  { id: 'paginas', texto: 'Páginas', fichas: FICHAS_PAGINAS, nota: 'La plantilla llena con datos: lo que ve la persona.' },
+]
+const MACETAS_EJEMPLO = [
+  { nombre: 'Helecho', planta: 'helecho', estado: 'bien' },
+  { nombre: 'Tomatito', planta: 'tomate', estado: 'atencion' },
+  { nombre: 'Cactus', planta: 'cactus', estado: 'bien' },
+]
+
+const pestanaDeLaUrl = () => {
+  const id = window.location.hash.replace('#', '')
+  return PESTANAS.some((p) => p.id === id) ? id : 'atomos'
+}
+
+// Vitrina de piezas: una pestaña por nivel de Atomic Design y una ficha por pieza.
+// Cada pestaña tiene su dirección (#atomos, #moleculas...) para compartirla o volver a ella.
 export default function Vitrina() {
+  const [pestana, setPestana] = useState(pestanaDeLaUrl)
   const [correo, setCorreo] = useState('')
   const [recordar, setRecordar] = useState(true)
   const [lectura, setLectura] = useState({ temp: 24, humedad: 55, macetas: 1 })
+
+  useEffect(() => {
+    const alCambiar = () => setPestana(pestanaDeLaUrl())
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
+
+  const elegir = (id) => {
+    window.history.replaceState(null, '', `#${id}`)
+    setPestana(id)
+  }
 
   const recargar = () => setLectura((l) => ({
     temp: 8 + Math.round(Math.random() * 30),
@@ -95,7 +130,38 @@ export default function Vitrina() {
       </div>
     ),
     AvisoPaso: <AvisoPaso texto="agrega tus macetas a la Central 1. Le quedan 5 espacios." accion="Agregar maceta" />,
+    FormularioIngreso: <FormularioIngreso error={null} />,
+    MenuLateral: <div className={styles.menu}><MenuLateral activo="ambientes" /></div>,
+    TarjetaCentral: (
+      <div className={styles.ancho}><TarjetaCentral nombre="Central 1" minutos={1} macetas={MACETAS_EJEMPLO} onEntrar={() => {}} /></div>
+    ),
+    Ambiente: (
+      <div className={styles.completo}>
+        <Ambiente nombre="Mi cuarto" onAgregarCentral={() => {}}>
+          <TarjetaCentral nombre="Central 1" minutos={1} macetas={MACETAS_EJEMPLO.slice(0, 2)} onEntrar={() => {}} />
+          <TarjetaCentral nombre="Central 2" minutos={40} macetas={MACETAS_EJEMPLO.slice(2)} onEntrar={() => {}} />
+        </Ambiente>
+      </div>
+    ),
+    PlantillaPanel: (
+      <div className={styles.marco}>
+        <PlantillaPanel alto="420px" subtitulo="Subtítulo" titulo="Título de la pantalla"
+          accion={<div className={styles.caja}>accion</div>}>
+          <div className={styles.caja}>children: AvisoPaso</div>
+          <div className={`${styles.caja} ${styles.cajaAlta}`}>children: Ambiente (fila completa)</div>
+        </PlantillaPanel>
+      </div>
+    ),
+    PlantillaIngreso: (
+      <div className={styles.marco}>
+        <PlantillaIngreso alto="420px"><div className={`${styles.caja} ${styles.cajaAlta}`}>children: formulario</div></PlantillaIngreso>
+      </div>
+    ),
+    Inicio: <div className={styles.marco}><Inicio alto="640px" /></div>,
+    Ingreso: <div className={styles.marco}><Ingreso alto="640px" /></div>,
   }
+
+  const actual = PESTANAS.find((p) => p.id === pestana)
 
   return (
     <main className={styles.pagina}>
@@ -106,24 +172,27 @@ export default function Vitrina() {
           cómo se importa, cómo se usa, qué props recibe y cuáles son sus límites.
         </p>
       </header>
-      <nav className={styles.indice} aria-label="Niveles">
-        <a href="#atomos">Átomos ({FICHAS.length})</a>
-        <a href="#moleculas">Moléculas ({FICHAS_MOLECULAS.length})</a>
-      </nav>
-      <h2 id="atomos" className={styles.seccion}>Átomos</h2>
-      <div className={styles.lista}>
-        {FICHAS.map((f) => <Ficha key={f.nombre} ficha={f} muestra={muestras[f.nombre]} />)}
+      <div className={styles.pestanas} role="tablist" aria-label="Niveles de Atomic Design">
+        {PESTANAS.map((p, i) => (
+          <button key={p.id} type="button" role="tab" id={`pestana-${p.id}`} aria-selected={p.id === pestana}
+            aria-controls="panel-piezas" className={`${styles.pestana} ${p.id === pestana ? styles.elegida : ''}`}
+            onClick={() => elegir(p.id)}>
+            <span className={styles.numero}>{i + 1}</span>{p.texto}<span className={styles.cuenta}>{p.fichas.length}</span>
+          </button>
+        ))}
       </div>
-      <h2 id="moleculas" className={styles.seccion}>Moléculas</h2>
-      <p className={styles.texto}>Cada molécula junta unos pocos átomos para cumplir una sola tarea.</p>
-      <div className={styles.lista}>
-        {FICHAS_MOLECULAS.map((f) => <Ficha key={f.nombre} ficha={f} muestra={muestras[f.nombre]} />)}
-      </div>
+      <section id="panel-piezas" role="tabpanel" aria-labelledby={`pestana-${actual.id}`} className={styles.panel}>
+        <p className={styles.nota}>{actual.nota}</p>
+        <div className={styles.lista}>
+          {actual.fichas.map((f) => <Ficha key={f.nombre} ficha={f} muestra={muestras[f.nombre]} />)}
+        </div>
+      </section>
     </main>
   )
 }
 
 function Ficha({ ficha, muestra }) {
+  const ancha = ['ORGANISMO', 'PLANTILLA', 'PÁGINA'].includes(ficha.nivel)
   return (
     <article className={styles.ficha} id={ficha.nombre}>
       <div className={styles.encabezado}>
@@ -140,7 +209,7 @@ function Ficha({ ficha, muestra }) {
         </p>
       )}
 
-      <div className={styles.cuerpo}>
+      <div className={ancha ? styles.cuerpoAncho : styles.cuerpo}>
         <div className={styles.muestra}>{muestra}</div>
         <div className={styles.codigos}>
           <h3 className={styles.subtitulo}>Cómo se importa</h3>

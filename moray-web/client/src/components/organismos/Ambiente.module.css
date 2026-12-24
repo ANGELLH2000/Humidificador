@@ -1,0 +1,26 @@
+.ambiente {
+  grid-column: 1 / -1;          /* siempre una fila completa */
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--moray-blanco);
+  border-radius: 22px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: inset 0 0 0 1px var(--moray-linea);
+  font-family: var(--moray-letra-texto);
+}
+.cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; }
+.titulo { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.rotulo { font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--moray-gris); }
+.nombre { margin: 0; font: 600 26px var(--moray-letra-titulo); color: var(--moray-verde); }
+.resumen { font-size: 14px; color: var(--moray-gris); }
+/* hasta 3 centrales por fila en computadora, 2 en tableta, 1 en celular */
+.centrales {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(260px, calc((100% - 28px) / 3)), 1fr));
+  gap: 14px;
+  align-items: stretch;
+}
+.centrales > button { min-height: 120px; height: 100%; }

@@ -14,6 +14,9 @@ export const LIMITES = {
   Maceta: { nombre: 12 },
   EncabezadoCentral: { nombre: 16 },
   AvisoPaso: { texto: 90 },
+  // organismos
+  Ambiente: { nombre: 24 },
+  MenuLateral: { opciones: 6, texto: 14 },
 }
 
 // Una central atiende como máximo 6 macetas.

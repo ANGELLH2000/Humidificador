@@ -1,0 +1,19 @@
+.panel {
+  display: flex;
+  background: var(--moray-papel);
+  font-family: var(--moray-letra-texto);
+  color: var(--moray-tinta);
+}
+.contenido { flex: 1; min-width: 0; padding: clamp(16px, 4vw, 40px); box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; }
+.encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.textos { min-width: 0; }
+.subtitulo { margin: 0; font-size: 14px; color: var(--moray-gris); }
+.titulo { margin: 4px 0 0; font: 600 clamp(26px, 3.4vw, 34px) var(--moray-letra-titulo); color: var(--moray-verde); }
+/* grilla de 12 columnas en computadora, 8 en tableta y 4 en celular */
+.grilla { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
+.grilla > * { grid-column: 1 / -1; }
+@media (max-width: 1024px) { .grilla { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .panel { flex-direction: column; }
+  .grilla { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

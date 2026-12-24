@@ -1,0 +1,15 @@
+.ingreso { display: flex; flex-wrap: wrap; font-family: var(--moray-letra-texto); }
+.marca {
+  position: relative; overflow: hidden; flex: 1 1 380px; box-sizing: border-box;
+  background: var(--moray-verde); color: var(--moray-blanco);
+  padding: clamp(28px, 5vw, 56px); display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+}
+.logo { position: relative; font: 700 32px var(--moray-letra-titulo); letter-spacing: 0.5px; }
+.frase { position: relative; margin: 0; font: 600 clamp(30px, 4vw, 44px)/1.1 var(--moray-letra-titulo); }
+.lema { position: relative; margin: 14px 0 0; font-size: 18px; line-height: 1.5; color: var(--moray-anden); max-width: 440px; }
+.anillos { position: absolute; right: -120px; bottom: -80px; width: 620px; height: 420px; }
+.lugar {
+  flex: 1 1 380px; box-sizing: border-box; background: var(--moray-papel);
+  padding: clamp(24px, 4vw, 56px) clamp(16px, 3vw, 40px);
+  display: flex; align-items: center; justify-content: center;
+}
