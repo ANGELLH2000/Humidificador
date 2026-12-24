@@ -8,7 +8,7 @@ export const FICHAS_MOLECULAS = [
   {
     nombre: 'CampoConEtiqueta',
     nivel: 'MOLÉCULA',
-    usa: ['texto de etiqueta', 'Campo'],
+    usa: ['texto de etiqueta', 'Campo', 'IconoOjo (en contraseñas)'],
     descripcion: 'Pide un dato y dice cuál es: la etiqueta encima y la caja para escribir debajo.',
     donde: 'Ingreso: correo y contraseña.',
     importar: IMPORTAR('CampoConEtiqueta'),
@@ -18,11 +18,13 @@ export const FICHAS_MOLECULAS = [
     props: [
       ['etiqueta', 'el texto que va encima', '—'],
       ['error', 'texto del error; pinta el campo de rojo', '—'],
+      ['conOjo', 'true · false: en contraseñas, muestra el ojo para verla', 'true'],
       ['type, value, onChange…', 'todo lo que acepta el átomo Campo', '—'],
     ],
     caracteristicas: [
       'Al tocar la etiqueta se activa el campo (la etiqueta y el campo quedan unidos).',
       'El mensaje de error se lee junto con el campo en los lectores de pantalla.',
+      'Con type="password" aparece un ojo al costado: al tocarlo la contraseña se ve, y al tocarlo otra vez se oculta.',
     ],
     limites: [
       `Etiqueta de ${L.CampoConEtiqueta.etiqueta} letras como máximo.`,

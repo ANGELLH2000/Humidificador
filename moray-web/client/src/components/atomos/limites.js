@@ -6,6 +6,7 @@ export const LIMITES = {
   Casilla: { etiqueta: 40 },
   PuntoEstado: { tamano: [6, 24] },
   IconoCentral: { tamano: [24, 96] },
+  IconoOjo: { tamano: [16, 32] },
   IconoMaceta: { tamano: [24, 96] },
   Chip: { texto: 12 },
   EspacioLibre: { texto: 10, alto: [48, 160] },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre, LogoMoray } from '../components/atomos'
+import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre, LogoMoray, IconoOjo } from '../components/atomos'
 import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
 import { CampoConEtiqueta, EstadoConexion, Maceta, EncabezadoCentral, AvisoPaso } from '../components/moleculas'
 import { FormularioIngreso, FormularioRegistro, MenuLateral, TarjetaCentral, Ambiente } from '../components/organismos'
@@ -112,6 +112,7 @@ export default function Vitrina() {
       </>
     ),
     EspacioLibre: <div style={{ width: 110 }}><EspacioLibre /></div>,
+    IconoOjo: (<span style={{ display: 'inline-flex', gap: 16, color: 'var(--moray-verde)' }}><IconoOjo /><IconoOjo tachado /><IconoOjo tamano={32} /></span>),
     CampoConEtiqueta: (
       <div className={styles.columna}>
         <CampoConEtiqueta etiqueta="Correo" type="email" placeholder="tucorreo@ejemplo.com" />

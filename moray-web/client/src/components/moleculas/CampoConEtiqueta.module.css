@@ -1,3 +1,12 @@
 .grupo { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .etiqueta { font: 600 14px var(--moray-letra-texto); color: var(--moray-tinta); }
 .error { font: 400 13px var(--moray-letra-texto); color: var(--moray-problema); }
+/* El ojo va dentro de la caja, pegado a la derecha y centrado en el alto. */
+.conOjo { position: relative; width: 100%; }
+.ojo {
+  position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+  width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+  border: none; border-radius: 10px; background: none; color: var(--moray-gris); cursor: pointer;
+}
+.ojo:hover { color: var(--moray-verde); background: var(--moray-anden); }
+.ojo:focus-visible { outline: 3px solid var(--moray-anden); color: var(--moray-verde); }

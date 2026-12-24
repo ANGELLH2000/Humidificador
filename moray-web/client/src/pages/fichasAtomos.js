@@ -189,4 +189,23 @@ export const FICHAS = [
       `Alto entre ${L.EspacioLibre.alto[0]} y ${L.EspacioLibre.alto[1]} px.`,
     ],
   },
+  {
+    nivel: 'ÁTOMO',
+    nombre: 'IconoOjo',
+    descripcion: 'Un ojo dibujado con líneas; con una raya encima cuando la contraseña está a la vista.',
+    donde: 'Al costado de cada contraseña (dentro de CampoConEtiqueta): ingreso y crear cuenta.',
+    importar: IMPORTAR('IconoOjo'),
+    usar: `<IconoOjo />
+<IconoOjo tachado />
+<IconoOjo tamano={24} />`,
+    props: [
+      ['tachado', 'true · false: le pone la raya encima', 'false'],
+      ['tamano', 'número en píxeles', '20'],
+    ],
+    caracteristicas: [
+      'Toma el color del texto que lo rodea, así sirve sobre fondo claro u oscuro.',
+      'Es solo el dibujo: el botón que lo usa lleva el nombre para lectores de pantalla.',
+    ],
+    limites: [`Tamaño entre ${L.IconoOjo.tamano[0]} y ${L.IconoOjo.tamano[1]} px.`],
+  },
 ]
