@@ -36,13 +36,10 @@ function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
   const margen = maximo === minimo ? Math.max(Math.abs(maximo) * 0.1, 1) : (maximo - minimo) * 0.12
   const bajo = minimo - margen
   const alto = maximo + margen
-  const tiempos = puntos.map((punto) => fechaValida(punto.fecha)?.getTime() ?? punto.indice)
-  const tiempoInicial = Math.min(...tiempos)
-  const tiempoFinal = Math.max(...tiempos)
   const posiciones = puntos.map((punto, indice) => {
-    const x = puntos.length === 1 || tiempoFinal === tiempoInicial
+    const x = puntos.length === 1
       ? (IZQUIERDA + DERECHA) / 2
-      : IZQUIERDA + ((tiempos[indice] - tiempoInicial) / (tiempoFinal - tiempoInicial)) * (DERECHA - IZQUIERDA)
+      : IZQUIERDA + (indice / (puntos.length - 1)) * (DERECHA - IZQUIERDA)
     const y = ABAJO - ((punto.valor - bajo) / (alto - bajo)) * (ABAJO - ARRIBA)
     return { ...punto, x, y }
   })

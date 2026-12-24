@@ -25,7 +25,7 @@ export function valoresDe(lectura = {}) {
     .map(({ clave, valor }) => {
       const { etiqueta, unidad } = SENSORES[clave]
       const texto = `${valor}${unidad}`
-      return { clave, etiqueta, texto, resumen: clave === 'temperatura' || clave === 'humedad' ? texto : `${etiqueta} ${texto}` }
+      return { clave, valor, etiqueta, texto, resumen: clave === 'temperatura' || clave === 'humedad' ? texto : `${etiqueta} ${texto}` }
     })
 }
 
