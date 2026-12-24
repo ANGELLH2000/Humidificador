@@ -1,11 +1,12 @@
 import { Children } from 'react'
+import { Boton } from '../atomos'
 import { LIMITES, recortar } from '../atomos/limites'
 import styles from './Ambiente.module.css'
 
 // Organismo Ambiente = nombre del lugar + un organismo TarjetaCentral por cada central (children)
 // + un botón punteado para agregar otra. Siempre ocupa una fila completa de la grilla.
 // resumen se escribe solo con la cantidad de centrales si no se da.
-export default function Ambiente({ nombre, resumen, onAgregarCentral, children }) {
+export default function Ambiente({ nombre, resumen, onAgregarCentral, onEditar, onEliminar, children }) {
   const centrales = Children.count(children)
   const texto = resumen ?? `${centrales} ${centrales === 1 ? 'central' : 'centrales'}`
   const nombreCorto = recortar(nombre, LIMITES.Ambiente.nombre, 'Ambiente')
@@ -16,7 +17,11 @@ export default function Ambiente({ nombre, resumen, onAgregarCentral, children }
           <span className={styles.rotulo}>AMBIENTE:</span>
           <h2 className={styles.nombre}>{nombreCorto}</h2>
         </div>
-        <span className={styles.resumen}>{texto}</span>
+        <div className={styles.lado}>
+          <span className={styles.resumen}>{texto}</span>
+          {onEditar && <div><Boton variante="secundario" onClick={onEditar}>Editar</Boton></div>}
+          {onEliminar && <div><Boton variante="secundario" onClick={onEliminar}>Eliminar</Boton></div>}
+        </div>
       </div>
       {centrales === 0 && <p className={styles.vacio}>Conecta tu primera central.</p>}
       <div className={styles.centrales}>

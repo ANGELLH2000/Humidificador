@@ -6,11 +6,13 @@ import {
   Ambiente,
   FormularioAmbiente,
   FormularioCentral,
+  FormularioEliminarAmbiente,
+  FormularioNombreAmbiente,
   FormularioMaceta,
   TarjetaCentral,
 } from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
-import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral, eliminarCentral } from '../services/api'
+import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral, eliminarCentral, renombrarAmbiente, eliminarAmbiente } from '../services/api'
 import { leerSesion } from '../services/sesion'
 import DetalleCentral from './DetalleCentral'
 import DetalleMaceta from './DetalleMaceta'
@@ -47,6 +49,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
   const { pathname } = useLocation()
   const navegar = useNavigate()
   const [ambienteParaCentral, setAmbienteParaCentral] = useState(null)
+  const [ambienteElegido, setAmbienteElegido] = useState(null)
   const [ambientesActuales, setAmbientesActuales] = useState(() => usuario ? [] : ambientes)
   const [cargandoAmbientes, setCargandoAmbientes] = useState(Boolean(usuario))
   const [errorAmbientes, setErrorAmbientes] = useState('')
@@ -109,6 +112,32 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
     const resultado = await guardarAmbiente({ nombre }, token)
     if (resultado.ok && resultado.ambiente) {
       setAmbientesActuales((actuales) => [...actuales, resultado.ambiente])
+    }
+    return resultado
+  }
+
+  async function editarAmbiente(nombre) {
+    const token = leerSesion()?.token
+    if (!token) {
+      return { ok: false, mensaje: 'No se encontró una sesión válida. Vuelve a ingresar.' }
+    }
+    const id = ambienteElegido.id
+    const resultado = await renombrarAmbiente(id, nombre, token)
+    if (resultado.ok) {
+      setAmbientesActuales((actuales) => actuales.map((ambiente) => ambiente.id === id ? { ...ambiente, nombre } : ambiente))
+    }
+    return resultado
+  }
+
+  async function borrarAmbiente() {
+    const token = leerSesion()?.token
+    if (!token) {
+      return { ok: false, mensaje: 'No se encontró una sesión válida. Vuelve a ingresar.' }
+    }
+    const id = ambienteElegido.id
+    const resultado = await eliminarAmbiente(id, token)
+    if (resultado.ok) {
+      setAmbientesActuales((actuales) => actuales.filter((ambiente) => ambiente.id !== id))
     }
     return resultado
   }
@@ -306,6 +335,14 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
                   <Ambiente
                     nombre={ambiente.nombre}
                     resumen={resumen}
+                    onEditar={usuario && ambiente.id ? () => {
+                      setAmbienteElegido(ambiente)
+                      setVentana('editarAmbiente')
+                    } : undefined}
+                    onEliminar={usuario && ambiente.id ? () => {
+                      setAmbienteElegido(ambiente)
+                      setVentana('eliminarAmbiente')
+                    } : undefined}
                     onAgregarCentral={() => {
                       setAmbienteParaCentral(ambiente)
                       setVentana('central')
@@ -338,6 +375,12 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
           onClose={() => setVentana(null)}
           onAgregarAmbiente={() => setVentana('ambiente')}
         />
+      )}
+      {ventana === 'editarAmbiente' && (
+        <FormularioNombreAmbiente nombreActual={ambienteElegido.nombre} onClose={() => setVentana(null)} onGuardar={editarAmbiente} />
+      )}
+      {ventana === 'eliminarAmbiente' && (
+        <FormularioEliminarAmbiente nombre={ambienteElegido.nombre} onClose={() => setVentana(null)} onEliminar={borrarAmbiente} />
       )}
       {ventana === 'maceta' && <FormularioMaceta onClose={() => setVentana(null)} />}
     </>

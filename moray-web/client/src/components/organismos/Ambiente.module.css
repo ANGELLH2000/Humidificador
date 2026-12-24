@@ -33,6 +33,7 @@
 .titulo { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
 .rotulo { font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--moray-gris); }
 .nombre { margin: 0; font: 600 26px var(--moray-letra-titulo); color: var(--moray-verde); }
+.lado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .resumen { font-size: 14px; color: var(--moray-gris); }
 .vacio { margin: 0; font-size: 14px; color: var(--moray-gris); }
 /* hasta 3 centrales por fila en computadora, 2 en tableta, 1 en celular */

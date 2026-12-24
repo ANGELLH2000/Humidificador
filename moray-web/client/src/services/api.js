@@ -40,6 +40,12 @@ export const listarAmbientes = (token) => pedir('/api/ambientes', { token })
 export const crearAmbiente = ({ nombre }, token) =>
   pedir('/api/ambientes', { metodo: 'POST', datos: { nombre }, token })
 
+export const renombrarAmbiente = (id, nombre, token) =>
+  pedir(`/api/ambientes/${encodeURIComponent(id)}`, { metodo: 'PATCH', datos: { nombre }, token })
+
+export const eliminarAmbiente = (id, token) =>
+  pedir(`/api/ambientes/${encodeURIComponent(id)}`, { metodo: 'DELETE', token })
+
 export const listarCentralesNuevas = (token) => pedir('/api/centrales/nuevas', { token })
 
 export const asignarCentral = (id, ambienteId, token) =>

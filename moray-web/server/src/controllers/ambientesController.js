@@ -1,3 +1,4 @@
+import { ObjectId } from 'mongodb'
 import { obtenerDB } from '../config/db.js'
 
 function minutosDesde(fecha) {
@@ -91,4 +92,60 @@ export async function crearAmbiente(req, res) {
     ok: true,
     ambiente: { id: resultado.insertedId.toString(), nombre, centrales: [] },
   })
+}
+
+export async function renombrarAmbiente(req, res) {
+  const { id } = req.params
+  const valor = req.body?.nombre
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró el ambiente.' })
+  }
+  if (typeof valor !== 'string') {
+    return res.status(400).json({ ok: false, mensaje: 'Escribe un nombre de ambiente válido.' })
+  }
+
+  const nombre = valor.trim()
+  const longitud = Array.from(nombre).length
+  if (longitud < 1 || longitud > 24) {
+    return res.status(400).json({ ok: false, mensaje: 'El nombre debe tener entre 1 y 24 caracteres.' })
+  }
+
+  const ambientes = obtenerDB().collection('ambientes')
+  const ambienteId = new ObjectId(id)
+  const nombreEscapado = nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const repetido = await ambientes.findOne({
+    _id: { $ne: ambienteId },
+    usuarioId: req.usuario.id,
+    nombre: { $regex: `^${nombreEscapado}$`, $options: 'i' },
+  })
+  if (repetido) {
+    return res.status(409).json({ ok: false, mensaje: 'Ya tienes un ambiente con ese nombre.' })
+  }
+
+  const resultado = await ambientes.updateOne({ _id: ambienteId, usuarioId: req.usuario.id }, { $set: { nombre } })
+  if (!resultado.matchedCount) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró el ambiente.' })
+  }
+  res.json({ ok: true, ambiente: { id, nombre } })
+}
+
+export async function eliminarAmbiente(req, res) {
+  const { id } = req.params
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró el ambiente.' })
+  }
+
+  const db = obtenerDB()
+  const ambienteId = new ObjectId(id)
+  const ambiente = await db.collection('ambientes').findOne({ _id: ambienteId, usuarioId: req.usuario.id })
+  if (!ambiente) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró el ambiente.' })
+  }
+
+  await db.collection('centrales').updateMany(
+    { usuarioId: req.usuario.id, ambienteId: ambienteId.toString() },
+    { $set: { ambienteId: null } },
+  )
+  await db.collection('ambientes').deleteOne({ _id: ambienteId })
+  res.json({ ok: true })
 }
