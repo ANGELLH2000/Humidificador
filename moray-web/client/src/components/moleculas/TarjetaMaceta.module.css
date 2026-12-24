@@ -22,7 +22,7 @@
 .estado { padding: 3px 10px; border-radius: 99px; background: var(--moray-anden); color: var(--moray-verde); font-size: 12px; font-weight: 600; }
 .estadoAtencion { background: var(--moray-atencion-fondo); color: var(--moray-atencion-tinta); }
 .conectado { min-height: 20px; margin: 0; color: var(--moray-gris); font-size: 13px; line-height: 1.4; }
-.lecturas { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.lecturas { margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .lectura { min-width: 0; padding: 9px 10px; border-radius: var(--moray-radio); background: var(--moray-papel); }
 .lectura dt { color: var(--moray-gris); font-size: 13px; }
 .lectura dd { margin: 2px 0 0; overflow-wrap: anywhere; color: var(--moray-tinta); font-size: 17px; font-weight: 600; }

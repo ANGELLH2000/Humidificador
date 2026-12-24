@@ -1,0 +1,47 @@
+import { ObjectId } from 'mongodb'
+import { obtenerDB } from '../config/db.js'
+
+export async function listarCentralesNuevas(req, res) {
+  const centrales = await obtenerDB().collection('centrales')
+    .find({ usuarioId: req.usuario.id, ambienteId: null })
+    .sort({ creadoEn: 1, _id: 1 })
+    .toArray()
+
+  res.json({
+    ok: true,
+    centrales: centrales.map((central) => ({
+      id: central._id.toString(),
+      nombre: central.nombre,
+      macetas: central.macetas,
+    })),
+  })
+}
+
+export async function asignarCentral(req, res) {
+  const { id } = req.params
+  const ambienteId = req.body?.ambienteId
+  if (!ObjectId.isValid(id) || typeof ambienteId !== 'string' || !ObjectId.isValid(ambienteId)) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o el ambiente.' })
+  }
+
+  const db = obtenerDB()
+  const centrales = db.collection('centrales')
+  const ambientes = db.collection('ambientes')
+  const [central, ambiente] = await Promise.all([
+    centrales.findOne({ _id: new ObjectId(id), usuarioId: req.usuario.id, ambienteId: null }),
+    ambientes.findOne({ _id: new ObjectId(ambienteId), usuarioId: req.usuario.id }),
+  ])
+  if (!central || !ambiente) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o el ambiente.' })
+  }
+
+  const resultado = await centrales.updateOne(
+    { _id: central._id, usuarioId: req.usuario.id, ambienteId: null },
+    { $set: { ambienteId: ambiente._id.toString() } },
+  )
+  if (!resultado.modifiedCount) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o el ambiente.' })
+  }
+
+  res.json({ ok: true, central: { id: central._id.toString(), nombre: central.nombre, ambienteId: ambiente._id.toString() } })
+}

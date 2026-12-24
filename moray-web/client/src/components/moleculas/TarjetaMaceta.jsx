@@ -5,11 +5,16 @@ export default function TarjetaMaceta({ maceta }) {
   const necesitaAlgo = maceta.estado === 'atencion' || maceta.estado === 'problema'
   const estado = necesitaAlgo ? 'Necesita algo' : 'Bien'
   const notas = (maceta.notas ?? [maceta.nota]).filter(Boolean)
-  const lecturas = [
-    ['Suelo', maceta.suelo ?? '—'],
-    ['Aire', maceta.aire ?? '—'],
-    ['Agua', maceta.agua ?? '—'],
-  ]
+  const lecturas = typeof maceta.temperatura === 'number' || typeof maceta.humedad === 'number'
+    ? [
+      ...(typeof maceta.temperatura === 'number' ? [['Temperatura', `${maceta.temperatura} °C`]] : []),
+      ...(typeof maceta.humedad === 'number' ? [['Humedad', `${maceta.humedad} %`]] : []),
+    ]
+    : [
+      ['Suelo', maceta.suelo ?? '—'],
+      ['Aire', maceta.aire ?? '—'],
+      ['Agua', maceta.agua ?? '—'],
+    ]
 
   return (
     <article data-animar className={`${styles.tarjeta} ${necesitaAlgo ? styles.atencion : ''}`}>
@@ -22,7 +27,7 @@ export default function TarjetaMaceta({ maceta }) {
           <span className={`${styles.estado} ${necesitaAlgo ? styles.estadoAtencion : ''}`}>{estado}</span>
         </div>
       </div>
-      <p className={styles.conectado}>{maceta.conectado}</p>
+      {maceta.conectado && <p className={styles.conectado}>{maceta.conectado}</p>}
       <dl className={styles.lecturas}>
         {lecturas.map(([etiqueta, valor]) => (
           <div className={styles.lectura} key={etiqueta}>

@@ -1,21 +1,60 @@
 import { obtenerDB } from '../config/db.js'
 
-function ambienteParaRespuesta(ambiente) {
-  return {
-    id: ambiente._id.toString(),
-    nombre: ambiente.nombre,
-    centrales: [],
-  }
+function minutosDesde(fecha) {
+  if (!fecha) return null
+  return Math.max(0, Math.floor((Date.now() - new Date(fecha).getTime()) / 60000))
+}
+
+async function centralesParaAmbiente(ambiente, db, usuarioId) {
+  const centrales = await db.collection('centrales')
+    .find({ usuarioId, ambienteId: ambiente._id.toString() })
+    .sort({ creadoEn: 1, _id: 1 })
+    .toArray()
+
+  return Promise.all(centrales.map(async (central) => {
+    const macetas = Array.isArray(central.macetas) ? central.macetas.slice(0, 6) : []
+    const lecturas = macetas.length
+      ? await db.collection('lecturas')
+        .find({ centralId: central._id, maceta: { $in: macetas.map((maceta) => maceta.nombre) } })
+        .sort({ fecha: -1 })
+        .toArray()
+      : []
+    const ultimaPorMaceta = new Map()
+    for (const lectura of lecturas) {
+      if (!ultimaPorMaceta.has(lectura.maceta)) ultimaPorMaceta.set(lectura.maceta, lectura)
+    }
+
+    return {
+      id: central._id.toString(),
+      nombre: central.nombre,
+      minutos: minutosDesde(central.ultimaConexion),
+      macetas: macetas.map((maceta) => {
+        const lectura = ultimaPorMaceta.get(maceta.nombre)
+        return {
+          nombre: maceta.nombre,
+          planta: maceta.planta,
+          estado: 'bien',
+          ...(lectura ? { temperatura: lectura.temperatura, humedad: lectura.humedad } : {}),
+        }
+      }),
+    }
+  }))
 }
 
 export async function listarAmbientes(req, res) {
-  const documentos = await obtenerDB()
-    .collection('ambientes')
+  const db = obtenerDB()
+  const documentos = await db.collection('ambientes')
     .find({ usuarioId: req.usuario.id })
     .sort({ creadoEn: 1, _id: 1 })
     .toArray()
 
-  res.json({ ok: true, ambientes: documentos.map(ambienteParaRespuesta) })
+  const ambientes = await Promise.all(documentos.map(async (ambiente) => ({
+    id: ambiente._id.toString(),
+    nombre: ambiente.nombre,
+    centrales: await centralesParaAmbiente(ambiente, db, req.usuario.id),
+  })))
+
+  res.json({ ok: true, ambientes })
 }
 
 export async function crearAmbiente(req, res) {
@@ -40,18 +79,10 @@ export async function crearAmbiente(req, res) {
     return res.status(409).json({ ok: false, mensaje: 'Ya tienes un ambiente con ese nombre.' })
   }
 
-  const nuevo = {
-    usuarioId: req.usuario.id,
-    nombre,
-    creadoEn: new Date(),
-  }
+  const nuevo = { usuarioId: req.usuario.id, nombre, creadoEn: new Date() }
   const resultado = await ambientes.insertOne(nuevo)
   res.status(201).json({
     ok: true,
-    ambiente: {
-      id: resultado.insertedId.toString(),
-      nombre,
-      centrales: [],
-    },
+    ambiente: { id: resultado.insertedId.toString(), nombre, centrales: [] },
   })
 }

@@ -43,6 +43,7 @@ const MENU_CON_SALIR = [
 export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }) {
   const [ventana, setVentana] = useState(null)
   const [centralAbierta, setCentralAbierta] = useState(null)
+  const [ambienteParaCentral, setAmbienteParaCentral] = useState(null)
   const [ambientesActuales, setAmbientesActuales] = useState(() => usuario ? [] : ambientes)
   const [cargandoAmbientes, setCargandoAmbientes] = useState(Boolean(usuario))
   const [errorAmbientes, setErrorAmbientes] = useState('')
@@ -98,6 +99,14 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
       setAmbientesActuales((actuales) => [...actuales, resultado.ambiente])
     }
     return resultado
+  }
+
+  async function centralAsignada(central, ambienteId) {
+    setAmbientesActuales((actuales) => actuales.map((ambiente) => ambiente.id === ambienteId
+      ? { ...ambiente, centrales: [...(ambiente.centrales ?? []), { ...central, minutos: 0, macetas: central.macetas ?? [] }] }
+      : ambiente))
+    const respuesta = await listarAmbientes(leerSesion()?.token)
+    if (respuesta.ok) setAmbientesActuales(respuesta.ambientes ?? [])
   }
 
   const primeraCentral = ambientesActuales[0]?.centrales?.[0]
@@ -223,11 +232,14 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
                   <Ambiente
                     nombre={ambiente.nombre}
                     resumen={resumen}
-                    onAgregarCentral={() => setVentana('central')}
+                    onAgregarCentral={() => {
+                      setAmbienteParaCentral(ambiente)
+                      setVentana('central')
+                    }}
                   >
                     {centrales.map((central) => (
                       <TarjetaCentral
-                        key={central.nombre}
+                        key={central.id ?? central.nombre}
                         nombre={central.nombre}
                         minutos={central.minutos}
                         macetas={central.macetas}
@@ -246,6 +258,9 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
       {ventana === 'central' && (
         <FormularioCentral
           ambientes={ambientesActuales}
+          ambienteInicialId={ambienteParaCentral?.id}
+          token={leerSesion()?.token}
+          onAsignada={centralAsignada}
           onClose={() => setVentana(null)}
           onAgregarAmbiente={() => setVentana('ambiente')}
         />

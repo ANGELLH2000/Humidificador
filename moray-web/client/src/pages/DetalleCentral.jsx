@@ -13,7 +13,9 @@ const MACETAS_EJEMPLO = [
 ]
 
 export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver }) {
-  const macetas = (central.macetas?.length ? central.macetas : MACETAS_EJEMPLO).slice(0, 6)
+  const guardada = Boolean(central.id)
+  const macetas = (guardada || central.macetas?.length ? central.macetas ?? [] : MACETAS_EJEMPLO).slice(0, 6)
+  const ultimaLectura = !guardada ? 'hace 12 s' : central.minutos < 1 ? 'hace menos de 1 min' : `hace ${central.minutos} min`
   const nombre = central.nombre || 'Central 1'
 
   return (
@@ -32,7 +34,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
           <div className={styles.infoCentral}>
             <p>{ambiente}</p>
             <h1>{nombre}</h1>
-            <span>En línea · {macetas.length} de 6 macetas · última lectura hace 12 s</span>
+            <span>En línea · {macetas.length} de 6 macetas · última lectura {ultimaLectura}</span>
           </div>
         </header>
 

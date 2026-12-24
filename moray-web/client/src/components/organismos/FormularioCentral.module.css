@@ -140,6 +140,13 @@
   white-space: nowrap;
 }
 
+.error {
+  margin: 16px 0 0 48px;
+  color: var(--moray-problema);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 .acciones {
   margin-top: 24px;
   padding-top: 18px;
@@ -171,6 +178,10 @@
 
   .estado {
     margin-left: 62px;
+  }
+
+  .error {
+    margin-left: 0;
   }
 
   .acciones {
