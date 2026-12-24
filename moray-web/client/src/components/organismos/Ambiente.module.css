@@ -19,7 +19,7 @@
 /* hasta 3 centrales por fila en computadora, 2 en tableta, 1 en celular */
 .centrales {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(max(260px, calc((100% - 28px) / 3)), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(260px, calc((100% - 28px) / 3))), 1fr));
   gap: 14px;
   align-items: stretch;
 }

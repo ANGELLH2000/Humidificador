@@ -1,6 +1,7 @@
 // Límites de los átomos: un solo lugar para todos. La vitrina los muestra en cada ficha.
 export const LIMITES = {
   Boton: { texto: 20 },
+  LogoMoray: { alto: [24, 120] },
   Campo: { placeholder: 40 },
   Casilla: { etiqueta: 40 },
   PuntoEstado: { tamano: [6, 24] },

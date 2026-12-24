@@ -9,8 +9,7 @@
   min-width: 200px;
   font-family: var(--moray-letra-texto);
 }
-.marca { display: flex; align-items: center; gap: 10px; font: 700 24px var(--moray-letra-titulo); letter-spacing: 0.5px; }
-.sello { width: 40px; height: 40px; border-radius: 50%; background: var(--moray-blanco); display: inline-flex; align-items: center; justify-content: center; }
+.marca { display: flex; align-items: center; padding: 0 4px; }
 .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .opcion {
   width: 100%;
@@ -28,7 +27,7 @@
 .opcion:focus-visible { outline: 3px solid var(--moray-brote); outline-offset: 1px; }
 .activa, .activa:hover { background: var(--moray-brote); color: var(--moray-verde); font-weight: 600; }
 @media (max-width: 640px) {
-  .menu { flex-direction: row; align-items: center; justify-content: space-between; min-width: 0; padding: 12px 14px; }
+  .menu { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 12px 14px; }
   .lista { flex-direction: row; }
   .opcion { padding: 10px 12px; }
 }

@@ -8,6 +8,26 @@ const IMPORTAR = (n) => `import { ${n} } from '../components/atomos'`
 export const FICHAS = [
   {
     nivel: 'ÁTOMO',
+    nombre: 'LogoMoray',
+    descripcion: 'El logo oficial de Moray: el sello de cuatro anillos con tres brotes y el nombre, tomado de los archivos de la marca.',
+    donde: 'Menú lateral, pantalla de ingreso y portada de la web.',
+    importar: IMPORTAR('LogoMoray'),
+    usar: `<LogoMoray />
+<LogoMoray variante="oscuro" alto={48} />
+<LogoMoray conNombre={false} />`,
+    props: [
+      ['variante', '"claro" (verde, para fondos claros) · "oscuro" (Brote, para fondos verdes)', '"claro"'],
+      ['conNombre', 'true · false: solo el sello', 'true'],
+      ['alto', 'número en píxeles', '40'],
+    ],
+    caracteristicas: [
+      'Usa los archivos SVG de la marca (assets/marca), sin redibujarlos.',
+      'El ancho se calcula solo para no deformar el logo.',
+    ],
+    limites: [`Alto entre ${L.LogoMoray.alto[0]} y ${L.LogoMoray.alto[1]} px.`, 'Solo las dos variantes de la marca; no se cambian sus colores.'],
+  },
+  {
+    nivel: 'ÁTOMO',
     nombre: 'Boton',
     descripcion: 'Botón para cualquier acción: entrar, agregar un ambiente, agregar una central.',
     donde: 'Ingreso, inicio (Agregar ambiente, Agregar maceta) y lugares para agregar algo nuevo.',

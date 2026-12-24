@@ -21,7 +21,7 @@
 .nombre { margin: 0; font: 600 26px var(--moray-letra-titulo); color: var(--moray-verde); }
 .descripcion { margin: 6px 0 16px; line-height: 1.5; }
 .donde { color: var(--moray-gris); }
-.cuerpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.cuerpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 16px; }
 .muestra {
   min-height: 120px;
   background: var(--moray-papel);
@@ -50,7 +50,7 @@
 .tabla th { text-align: left; background: var(--moray-verde); color: var(--moray-blanco); padding: 8px 10px; font-weight: 600; }
 .tabla td { padding: 8px 10px; border-bottom: 1px solid var(--moray-linea); vertical-align: top; }
 .tabla code { font: 13px ui-monospace, Consolas, monospace; color: var(--moray-dato); }
-.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 24px; }
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 0 24px; }
 .puntos { margin: 0; padding-left: 18px; line-height: 1.5; }
 .puntos li { margin-bottom: 4px; }
 .limites li::marker { color: var(--moray-atencion); }
@@ -62,7 +62,7 @@
 .recetaParte code { padding: 3px 8px; border-radius: 8px; background: var(--moray-anden); color: var(--moray-verde); font: 600 13px ui-monospace, Consolas, monospace; }
 .mas { color: var(--moray-gris); font-weight: 700; }
 .columna { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 380px; }
-.macetas { display: grid; grid-template-columns: repeat(3, 96px); gap: 8px; }
+.macetas { display: grid; grid-template-columns: repeat(3, minmax(0, 96px)); gap: 8px; width: 100%; }
 .pestanas {
   position: sticky; top: 0; z-index: 5;
   max-width: 1100px; margin: 0 auto 4px; padding: 10px 0;
@@ -85,9 +85,11 @@
 .panel { max-width: 1100px; margin: 0 auto; }
 .nota { margin: 8px 0 14px; color: var(--moray-gris); }
 .cuerpoAncho { display: flex; flex-direction: column; gap: 16px; }
-.menu { width: 230px; border-radius: var(--moray-radio); overflow: hidden; }
+.menu { width: min(100%, 230px); border-radius: var(--moray-radio); overflow: hidden; }
 .ancho { width: 100%; max-width: 380px; }
 .completo { width: 100%; }
 .marco { width: 100%; border-radius: var(--moray-radio); overflow: hidden; box-shadow: 0 0 0 1px var(--moray-linea); background: var(--moray-blanco); }
 .caja { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 16px; border: 2px dashed var(--moray-borde); border-radius: var(--moray-radio); color: var(--moray-gris); font: 600 13px ui-monospace, Consolas, monospace; box-sizing: border-box; }
 .cajaAlta { min-height: 200px; width: 100%; }
+.fondoVerde { display: inline-flex; padding: 12px 14px; border-radius: var(--moray-radio); background: var(--moray-verde); }
+.cabecera .titulo { margin-top: 14px; }

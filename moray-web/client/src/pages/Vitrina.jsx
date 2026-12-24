@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre } from '../components/atomos'
+import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre, LogoMoray } from '../components/atomos'
 import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
 import { CampoConEtiqueta, EstadoConexion, Maceta, EncabezadoCentral, AvisoPaso } from '../components/moleculas'
 import { FormularioIngreso, MenuLateral, TarjetaCentral, Ambiente } from '../components/organismos'
@@ -55,6 +55,14 @@ export default function Vitrina() {
   }))
 
   const muestras = {
+    LogoMoray: (
+      <>
+        <LogoMoray />
+        <span className={styles.fondoVerde}><LogoMoray variante="oscuro" /></span>
+        <LogoMoray conNombre={false} alto={56} />
+        <span className={styles.fondoVerde}><LogoMoray variante="oscuro" conNombre={false} alto={56} /></span>
+      </>
+    ),
     Boton: (
       <>
         <Boton>Entrar</Boton>
@@ -166,7 +174,8 @@ export default function Vitrina() {
   return (
     <main className={styles.pagina}>
       <header className={styles.cabecera}>
-        <h1 className={styles.titulo}>Piezas de Moray</h1>
+        <LogoMoray alto={44} />
+        <h1 className={styles.titulo}>Piezas de la web</h1>
         <p className={styles.texto}>
           Las piezas de la web de Moray, de las más pequeñas a las más grandes. Cada ficha dice
           cómo se importa, cómo se usa, qué props recibe y cuáles son sus límites.
