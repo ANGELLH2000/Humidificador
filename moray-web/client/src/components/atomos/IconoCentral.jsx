@@ -1,5 +1,8 @@
+import { LIMITES, acotar } from './limites'
+
 // Átomo IconoCentral: el robotcito que representa a una central.
 export default function IconoCentral({ tamano = 40 }) {
+  tamano = acotar(tamano, LIMITES.IconoCentral.tamano)
   return (
     <span
       aria-hidden="true"

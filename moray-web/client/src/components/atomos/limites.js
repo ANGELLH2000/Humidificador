@@ -1,0 +1,25 @@
+// Límites de los átomos: un solo lugar para todos. La vitrina los muestra en cada ficha.
+export const LIMITES = {
+  Boton: { texto: 20 },
+  Campo: { placeholder: 40 },
+  Casilla: { etiqueta: 40 },
+  PuntoEstado: { tamano: [6, 24] },
+  IconoCentral: { tamano: [24, 96] },
+  IconoMaceta: { tamano: [24, 96] },
+  Chip: { texto: 12 },
+  EspacioLibre: { texto: 10, alto: [48, 160] },
+}
+
+// Corta un texto largo y deja "…" al final. En desarrollo avisa en la consola.
+export function recortar(texto, maximo, componente) {
+  if (typeof texto !== 'string' || texto.length <= maximo) return texto
+  if (import.meta.env.DEV) {
+    console.warn(`${componente}: el texto "${texto}" pasa de ${maximo} letras y se recorta.`)
+  }
+  return texto.slice(0, maximo - 1).trimEnd() + '…'
+}
+
+// Mantiene un número dentro de su rango [mínimo, máximo].
+export function acotar(valor, [minimo, maximo]) {
+  return Math.min(maximo, Math.max(minimo, Number(valor) || minimo))
+}

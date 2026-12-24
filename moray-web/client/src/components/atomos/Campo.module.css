@@ -8,6 +8,7 @@
   font: 400 16px var(--moray-letra-texto);
   color: var(--moray-tinta);
   background: var(--moray-blanco);
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .campo::placeholder { color: #8C958E; }
 .campo:focus { outline: 3px solid var(--moray-anden); border-color: var(--moray-verde); }

@@ -9,12 +9,23 @@
   gap: 8px;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: filter 0.15s;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
-.boton:hover { filter: brightness(1.08); }
+/* al pasar el mouse sube un poco y gana sombra; al apretar se hunde */
+.boton:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(27, 61, 38, 0.22); }
+.boton:active:not(:disabled) { transform: translateY(0) scale(0.96); box-shadow: 0 1px 3px rgba(27, 61, 38, 0.2); }
 .boton:focus-visible { outline: 3px solid var(--moray-dato); outline-offset: 2px; }
 .boton:disabled { opacity: 0.5; cursor: not-allowed; }
 .principal { background: var(--moray-verde); color: var(--moray-blanco); }
+.principal:hover:not(:disabled) { background: #24502F; }
 .secundario { background: var(--moray-blanco); color: var(--moray-tinta); border-color: var(--moray-borde); }
+.secundario:hover:not(:disabled) { border-color: var(--moray-verde); }
 .punteado { background: transparent; color: var(--moray-verde); border: 2px dashed var(--moray-borde); }
+.punteado:hover:not(:disabled) { background: var(--moray-anden); border-color: var(--moray-verde); box-shadow: none; }
 .ancho { width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boton { transition: background-color 0.2s, border-color 0.2s; }
+  .boton:hover:not(:disabled), .boton:active:not(:disabled) { transform: none; }
+}

@@ -1,3 +1,4 @@
+import { LIMITES, recortar } from './limites'
 import styles from './Casilla.module.css'
 
 // Átomo Casilla: cuadro para marcar sí o no, con su texto al lado.
@@ -6,7 +7,7 @@ export default function Casilla({ etiqueta, ...resto }) {
   return (
     <label className={styles.casilla}>
       <input type="checkbox" className={styles.cuadro} {...resto} />
-      {etiqueta}
+      {recortar(etiqueta, LIMITES.Casilla.etiqueta, 'Casilla')}
     </label>
   )
 }

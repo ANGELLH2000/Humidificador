@@ -1,22 +1,56 @@
 .pagina {
   min-height: 100vh;
   box-sizing: border-box;
-  padding: clamp(20px, 4vw, 40px);
+  padding: clamp(16px, 4vw, 40px);
   background: var(--moray-papel);
   font-family: var(--moray-letra-texto);
   color: var(--moray-tinta);
 }
+.cabecera { max-width: 1100px; margin: 0 auto 24px; }
 .titulo { margin: 0; font: 600 34px var(--moray-letra-titulo); color: var(--moray-verde); }
-.texto { margin: 6px 0 24px; color: var(--moray-gris); }
-.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-.tarjeta {
+.texto { margin: 6px 0 0; color: var(--moray-gris); max-width: 640px; line-height: 1.5; }
+.lista { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+.ficha {
   background: var(--moray-blanco);
   border-radius: var(--moray-radio-grande);
   box-shadow: inset 0 0 0 1px var(--moray-linea);
+  padding: clamp(16px, 3vw, 26px);
+}
+.encabezado { display: flex; align-items: baseline; gap: 10px; }
+.nivel { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--moray-dato); }
+.nombre { margin: 0; font: 600 26px var(--moray-letra-titulo); color: var(--moray-verde); }
+.descripcion { margin: 6px 0 16px; line-height: 1.5; }
+.donde { color: var(--moray-gris); }
+.cuerpo { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.muestra {
+  min-height: 120px;
+  background: var(--moray-papel);
+  border-radius: var(--moray-radio);
   padding: 18px;
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  gap: 12px;
 }
-.muestra { min-height: 90px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.nombre { font: 700 14px ui-monospace, Consolas, monospace; color: var(--moray-dato); }
+.codigos { min-width: 0; }
+.subtitulo { margin: 14px 0 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.4px; color: var(--moray-gris); text-transform: uppercase; }
+.codigos .subtitulo:first-child { margin-top: 0; }
+.codigo {
+  margin: 0;
+  padding: 12px 14px;
+  background: #13261A;
+  color: #DDF0C9;
+  border-radius: var(--moray-radio-chico);
+  font: 13px/1.55 ui-monospace, Consolas, monospace;
+  overflow-x: auto;
+}
+.tablaCaja { overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabla th { text-align: left; background: var(--moray-verde); color: var(--moray-blanco); padding: 8px 10px; font-weight: 600; }
+.tabla td { padding: 8px 10px; border-bottom: 1px solid var(--moray-linea); vertical-align: top; }
+.tabla code { font: 13px ui-monospace, Consolas, monospace; color: var(--moray-dato); }
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0 24px; }
+.puntos { margin: 0; padding-left: 18px; line-height: 1.5; }
+.puntos li { margin-bottom: 4px; }
+.limites li::marker { color: var(--moray-atencion); }
