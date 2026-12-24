@@ -1,15 +1,22 @@
 import { IconoMaceta } from '../atomos'
+import { adicionalesDe, valoresDe } from './sensores'
 import styles from './TarjetaMaceta.module.css'
+
+function horaLocal(fecha) {
+  const valor = new Date(fecha)
+  if (!fecha || Number.isNaN(valor.getTime())) return '—'
+  return valor.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+}
 
 export default function TarjetaMaceta({ maceta }) {
   const necesitaAlgo = maceta.estado === 'atencion' || maceta.estado === 'problema'
   const estado = necesitaAlgo ? 'Necesita algo' : 'Bien'
   const notas = (maceta.notas ?? [maceta.nota]).filter(Boolean)
-  const lecturas = typeof maceta.temperatura === 'number' || typeof maceta.humedad === 'number'
-    ? [
-      ...(typeof maceta.temperatura === 'number' ? [['Temperatura', `${maceta.temperatura} °C`]] : []),
-      ...(typeof maceta.humedad === 'number' ? [['Humedad', `${maceta.humedad} %`]] : []),
-    ]
+  const lecturasRecientes = Array.isArray(maceta.lecturas) ? maceta.lecturas.slice(0, 4) : []
+  const medidos = valoresDe(lecturasRecientes[0] ?? { temperatura: maceta.temperatura, humedad: maceta.humedad })
+  const adicionales = adicionalesDe(lecturasRecientes[0])
+  const lecturas = medidos.length
+    ? medidos.map(({ etiqueta, texto }) => [etiqueta, texto])
     : [
       ['Suelo', maceta.suelo ?? '—'],
       ['Aire', maceta.aire ?? '—'],
@@ -36,6 +43,27 @@ export default function TarjetaMaceta({ maceta }) {
           </div>
         ))}
       </dl>
+      {adicionales > 0 && (
+        <p className={styles.adicionales}>
+          {adicionales === 1 ? '1 dato adicional no se muestra' : `${adicionales} datos adicionales no se muestran`}
+        </p>
+      )}
+      <section className={styles.historial} aria-label="Mediciones recientes">
+        {lecturasRecientes.length ? (
+          <>
+            <p className={styles.ultimaMedicion}>Última medición: {horaLocal(lecturasRecientes[0].fecha)}</p>
+            <ul className={styles.mediciones}>
+              {lecturasRecientes.map((lectura, indice) => (
+                <li key={`${lectura.fecha}-${indice}`}>
+                  {[horaLocal(lectura.fecha), ...valoresDe(lectura).map((valor) => valor.resumen)].join(' · ')}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className={styles.sinMediciones}>Sin mediciones todavía</p>
+        )}
+      </section>
       <ul className={styles.notas}>
         {notas.slice(0, 4).map((nota, indice) => (
           <li key={`${indice}-${nota}`} className={indice === 3 ? styles.desvanecida : undefined}>{nota}</li>

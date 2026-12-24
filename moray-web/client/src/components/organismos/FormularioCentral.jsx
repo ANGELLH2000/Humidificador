@@ -28,7 +28,8 @@ export default function FormularioCentral({ ambientes = [], token, onClose, onAg
   const central = centrales.find((opcion) => opcion.id === centralId)
   const ambienteElegido = ambientes.find((ambiente) => ambiente.id === ambienteId)
   const puedeAgregar = Boolean(central && ambienteElegido && !cargando && !guardando)
-  const textoBoton = ambienteElegido ? `Agregar a ${ambienteElegido.nombre}`.slice(0, 20) : 'Agregar central'
+  const etiquetaAgregar = ambienteElegido ? `Agregar a ${ambienteElegido.nombre}` : ''
+  const textoBoton = etiquetaAgregar && etiquetaAgregar.length <= 20 ? etiquetaAgregar : 'Agregar central'
 
   async function confirmar(evento) {
     evento.preventDefault()

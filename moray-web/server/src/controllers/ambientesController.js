@@ -19,9 +19,13 @@ async function centralesParaAmbiente(ambiente, db, usuarioId) {
         .sort({ fecha: -1 })
         .toArray()
       : []
-    const ultimaPorMaceta = new Map()
+    const lecturasPorMaceta = new Map(macetas.map((maceta) => [maceta.nombre, []]))
     for (const lectura of lecturas) {
-      if (!ultimaPorMaceta.has(lectura.maceta)) ultimaPorMaceta.set(lectura.maceta, lectura)
+      const recientes = lecturasPorMaceta.get(lectura.maceta)
+      if (recientes && recientes.length < 4) {
+        const { _id, centralId, maceta, ...datos } = lectura
+        recientes.push(datos)
+      }
     }
 
     return {
@@ -29,11 +33,13 @@ async function centralesParaAmbiente(ambiente, db, usuarioId) {
       nombre: central.nombre,
       minutos: minutosDesde(central.ultimaConexion),
       macetas: macetas.map((maceta) => {
-        const lectura = ultimaPorMaceta.get(maceta.nombre)
+        const recientes = lecturasPorMaceta.get(maceta.nombre) ?? []
+        const lectura = recientes[0]
         return {
           nombre: maceta.nombre,
           planta: maceta.planta,
           estado: 'bien',
+          lecturas: recientes,
           ...(lectura ? { temperatura: lectura.temperatura, humedad: lectura.humedad } : {}),
         }
       }),
