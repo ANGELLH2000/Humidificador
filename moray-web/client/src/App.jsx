@@ -13,7 +13,6 @@ import { guardarSesion, leerSesion, borrarSesion } from './services/sesion'
 const AVISO_SIN_SERVIDOR = {
   titulo: 'Vista de muestra:',
   texto: 'esta web aún no está conectada al servidor de Moray, así que no se puede entrar.',
-  accion: 'Ver un ejemplo',
 }
 const PRONTO_GOOGLE = { titulo: 'Pronto:', texto: 'entrar con tu cuenta de Google llega en la siguiente etapa.' }
 const PRONTO_OLVIDO = { titulo: 'Pronto:', texto: 'recuperar la contraseña llega en una siguiente etapa.' }
@@ -91,8 +90,8 @@ export default function App() {
     irA('ingreso')
   }
 
-  // Sin servidor el aviso de muestra se queda arriba; su botón abre un inicio con datos de ejemplo.
-  const avisoActual = aviso ?? (HAY_SERVIDOR ? null : { ...AVISO_SIN_SERVIDOR, onClick: () => setPantalla('inicio') })
+  // Sin servidor el aviso de muestra se queda arriba, sin botón.
+  const avisoActual = aviso ?? (HAY_SERVIDOR ? null : AVISO_SIN_SERVIDOR)
 
   if (pantalla === 'cargando') {
     return (

@@ -1,3 +1,4 @@
+import { Boton } from '../atomos'
 import { LIMITES, recortar } from '../atomos/limites'
 import styles from './AvisoPaso.module.css'
 
@@ -9,6 +10,7 @@ export default function AvisoPaso({ titulo = 'Siguiente paso:', texto, accion, o
       <p className={styles.texto}>
         <strong>{titulo}</strong> {recortar(texto, LIMITES.AvisoPaso.texto, 'AvisoPaso')}
       </p>
+      {accion && <Boton onClick={onClick}>{accion}</Boton>}
     </section>
   )
 }
