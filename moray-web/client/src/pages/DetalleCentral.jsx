@@ -1,11 +1,11 @@
-import { Boton, IconoCentral } from '../components/atomos'
+import { IconoCentral } from '../components/atomos'
 import { TarjetaMaceta } from '../components/moleculas'
 import { PlantillaPanel } from '../components/plantillas'
 import styles from './DetalleCentral.module.css'
 
 const MACETAS_EJEMPLO = [
-  { nombre: 'Monstera', planta: 'monstera', estado: 'atencion', conectado: 'Sensores de suelo y aire', suelo: '21 %', aire: '55 %', agua: '—', nota: 'La tierra está seca: toca regar hoy.' },
-  { nombre: 'Orquídea', planta: 'orquidea', estado: 'atencion', conectado: 'Humidificador y sensores', suelo: '39 %', aire: '64 %', agua: '12 %', nota: 'Al depósito le queda poca agua.' },
+  { nombre: 'Monstera', planta: 'monstera', estado: 'atencion', conectado: 'Sensores de suelo y aire', suelo: '21 %', aire: '55 %', agua: '—', notas: ['La tierra está seca: toca regar hoy.', 'La tierra bajó a 25 % ayer.', 'El aire está en 55 %.', 'Último riego hace 5 días.', 'Sensores conectados.'] },
+  { nombre: 'Orquídea', planta: 'orquidea', estado: 'atencion', conectado: 'Humidificador y sensores', suelo: '39 %', aire: '64 %', agua: '12 %', notas: ['Al depósito le queda poca agua.', 'Niebla encendida hace 1 h.', 'El aire subió a 64 %.'] },
   { nombre: 'Helecho', planta: 'helecho', estado: 'bien', conectado: 'Humidificador y sensores', suelo: '48 %', aire: '71 %', agua: '62 %', nota: 'Niebla 10 min cada hora.' },
   { nombre: 'Albahaca', planta: 'generica', estado: 'bien', conectado: 'Sensores y luz', suelo: '44 %', aire: '58 %', agua: '—', nota: 'Recibió 6 h de luz hoy.' },
   { nombre: 'Cactus', planta: 'cactus', estado: 'bien', conectado: 'Sensor de suelo', suelo: '12 %', aire: '—', agua: '—', nota: 'Seco, como le gusta.' },
@@ -22,7 +22,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
         <nav className={styles.ruta} aria-label="Ruta">
           <button type="button" onClick={onVolver}>Ambientes</button>
           <span aria-hidden="true">›</span>
-          <span>{ambiente}</span>
+          <button type="button" onClick={onVolver}>{ambiente}</button>
           <span aria-hidden="true">›</span>
           <strong>{nombre}</strong>
         </nav>
@@ -34,7 +34,6 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
             <h1>{nombre}</h1>
             <span>En línea · {macetas.length} de 6 macetas · última lectura hace 12 s</span>
           </div>
-          <div className={styles.botonCambiar}><Boton variante="secundario">Cambiar nombre</Boton></div>
         </header>
 
         <div className={styles.resumen}>

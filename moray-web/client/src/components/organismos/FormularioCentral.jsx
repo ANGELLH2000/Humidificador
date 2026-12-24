@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Boton, Campo, IconoCentral } from '../atomos'
+import { Boton, IconoCentral } from '../atomos'
 import Ventana from './Ventana'
 import styles from './FormularioCentral.module.css'
 
@@ -47,15 +47,6 @@ export default function FormularioCentral({ ambientes = [], onClose, onAgregarAm
               </span>
               <span className={styles.estado}>Conectada</span>
             </div>
-          </div>
-        </section>
-
-        <section className={styles.paso}>
-          <span className={styles.numero}>3</span>
-          <div className={styles.detalle}>
-            <label className={styles.etiqueta} htmlFor="nombre-central-nueva">Ponle un nombre</label>
-            <Campo id="nombre-central-nueva" name="nombreCentral" maxLength={16} placeholder="Central nueva" />
-            <p className={styles.ayuda}>Por ejemplo: Ventana, Escritorio o Repisa.</p>
           </div>
         </section>
       </div>

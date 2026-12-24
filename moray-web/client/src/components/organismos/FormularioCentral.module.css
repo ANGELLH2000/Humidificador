@@ -29,8 +29,7 @@
   gap: 8px;
 }
 
-.tituloPaso,
-.etiqueta {
+.tituloPaso {
   margin: 3px 0 0;
   color: var(--moray-tinta);
   font-family: var(--moray-letra-titulo);

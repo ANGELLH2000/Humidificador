@@ -8,9 +8,6 @@
 .infoCentral p { margin: 0 0 2px; color: var(--moray-brote); font-size: 14px; }
 .infoCentral h1 { margin: 0 0 3px; overflow-wrap: anywhere; color: var(--moray-blanco); font: 600 clamp(25px, 3vw, 34px)/1.15 var(--moray-letra-titulo); }
 .infoCentral span { display: block; color: var(--moray-anden); font-size: 14px; line-height: 1.4; }
-.botonCambiar { flex: none; }
-.botonCambiar button { border-color: var(--moray-brote); background: transparent; color: var(--moray-blanco); }
-.botonCambiar button:hover:not(:disabled) { border-color: var(--moray-blanco); background: var(--moray-verde); }
 .resumen { align-self: flex-start; max-width: 100%; padding: 4px 12px; border-radius: 99px; background: var(--moray-anden); color: var(--moray-verde); font-size: 14px; font-weight: 600; }
 .macetas { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .libres { margin: 0; padding: 16px; border: 2px dashed var(--moray-borde); border-radius: var(--moray-radio-grande); color: var(--moray-gris); text-align: center; }
@@ -25,6 +22,4 @@
   .macetas { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .cabecera { align-items: flex-start; flex-wrap: wrap; padding: 20px; }
   .infoCentral { flex-basis: calc(100% - 80px); }
-  .botonCambiar { margin-left: 80px; }
-  .botonCambiar button { white-space: normal; }
 }

@@ -4,6 +4,7 @@ import styles from './TarjetaMaceta.module.css'
 export default function TarjetaMaceta({ maceta }) {
   const necesitaAlgo = maceta.estado === 'atencion' || maceta.estado === 'problema'
   const estado = necesitaAlgo ? 'Necesita algo' : 'Bien'
+  const notas = (maceta.notas ?? [maceta.nota]).filter(Boolean)
   const lecturas = [
     ['Suelo', maceta.suelo ?? '—'],
     ['Aire', maceta.aire ?? '—'],
@@ -30,7 +31,11 @@ export default function TarjetaMaceta({ maceta }) {
           </div>
         ))}
       </dl>
-      <p className={styles.nota}>{maceta.nota}</p>
+      <ul className={styles.notas}>
+        {notas.slice(0, 4).map((nota, indice) => (
+          <li key={`${indice}-${nota}`} className={indice === 3 ? styles.desvanecida : undefined}>{nota}</li>
+        ))}
+      </ul>
     </article>
   )
 }
