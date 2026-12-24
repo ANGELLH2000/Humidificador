@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { IconoMaceta } from '../atomos'
 import { adicionalesDe, valoresDe } from './sensores'
 import styles from './TarjetaMaceta.module.css'
@@ -8,11 +9,13 @@ function horaLocal(fecha) {
   return valor.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 }
 
-export default function TarjetaMaceta({ maceta }) {
+export default function TarjetaMaceta({ maceta, onAbrir }) {
   const necesitaAlgo = maceta.estado === 'atencion' || maceta.estado === 'problema'
   const estado = necesitaAlgo ? 'Necesita algo' : 'Bien'
   const notas = (maceta.notas ?? [maceta.nota]).filter(Boolean)
-  const lecturasRecientes = Array.isArray(maceta.lecturas) ? maceta.lecturas.slice(0, 4) : []
+  const lecturasRecientes = Array.isArray(maceta.lecturas) ? maceta.lecturas.slice(0, 10) : []
+  const historialRef = useRef(null)
+  const [hayMasLecturas, setHayMasLecturas] = useState(false)
   const medidos = valoresDe(lecturasRecientes[0] ?? { temperatura: maceta.temperatura, humedad: maceta.humedad })
   const adicionales = adicionalesDe(lecturasRecientes[0])
   const lecturas = medidos.length
@@ -23,8 +26,35 @@ export default function TarjetaMaceta({ maceta }) {
       ['Agua', maceta.agua ?? '—'],
     ]
 
+  useEffect(() => {
+    const historial = historialRef.current
+    if (!historial || lecturasRecientes.length <= 3) {
+      setHayMasLecturas(false)
+      return undefined
+    }
+    const actualizar = () => setHayMasLecturas(historial.scrollTop + historial.clientHeight < historial.scrollHeight - 1)
+    actualizar()
+    historial.addEventListener('scroll', actualizar)
+    return () => historial.removeEventListener('scroll', actualizar)
+  }, [lecturasRecientes.length])
+
+  function abrirConTeclado(evento) {
+    if (!onAbrir || evento.target !== evento.currentTarget || (evento.key !== 'Enter' && evento.key !== ' ')) return
+    evento.preventDefault()
+    onAbrir()
+  }
+
   return (
-    <article data-animar className={`${styles.tarjeta} ${necesitaAlgo ? styles.atencion : ''}`}>
+    <article
+      data-animar
+      className={`${styles.tarjeta} ${necesitaAlgo ? styles.atencion : ''} ${onAbrir ? styles.interactiva : ''}`}
+      role={onAbrir ? 'button' : undefined}
+      tabIndex={onAbrir ? 0 : undefined}
+      onClick={(evento) => {
+        if (onAbrir && !evento.target.closest(`.${styles.mediciones}`)) onAbrir()
+      }}
+      onKeyDown={abrirConTeclado}
+    >
       <div className={styles.encabezado}>
         <div className={styles.icono}>
           <IconoMaceta planta={maceta.planta || 'generica'} tamano={42} />
@@ -52,7 +82,13 @@ export default function TarjetaMaceta({ maceta }) {
         {lecturasRecientes.length ? (
           <>
             <p className={styles.ultimaMedicion}>Última medición: {horaLocal(lecturasRecientes[0].fecha)}</p>
-            <ul className={styles.mediciones}>
+            <ul
+              ref={historialRef}
+              className={`${styles.mediciones} ${lecturasRecientes.length > 3 ? styles.medicionesLimitadas : ''} ${hayMasLecturas ? styles.medicionesConMas : ''}`}
+              tabIndex={lecturasRecientes.length > 3 ? 0 : undefined}
+              aria-label="Últimas mediciones"
+              onKeyDown={(evento) => evento.stopPropagation()}
+            >
               {lecturasRecientes.map((lectura, indice) => (
                 <li key={`${lectura.fecha}-${indice}`}>
                   {[horaLocal(lectura.fecha), ...valoresDe(lectura).map((valor) => valor.resumen)].join(' · ')}

@@ -22,7 +22,7 @@ async function centralesParaAmbiente(ambiente, db, usuarioId) {
     const lecturasPorMaceta = new Map(macetas.map((maceta) => [maceta.nombre, []]))
     for (const lectura of lecturas) {
       const recientes = lecturasPorMaceta.get(lectura.maceta)
-      if (recientes && recientes.length < 4) {
+      if (recientes && recientes.length < 10) {
         const { _id, centralId, maceta, ...datos } = lectura
         recientes.push(datos)
       }

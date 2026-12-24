@@ -12,6 +12,7 @@ import { PlantillaPanel } from '../components/plantillas'
 import { crearAmbiente as guardarAmbiente, listarAmbientes } from '../services/api'
 import { leerSesion } from '../services/sesion'
 import DetalleCentral from './DetalleCentral'
+import DetalleMaceta from './DetalleMaceta'
 import styles from './Inicio.module.css'
 
 const AMBIENTES = [
@@ -43,6 +44,7 @@ const MENU_CON_SALIR = [
 export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }) {
   const [ventana, setVentana] = useState(null)
   const [centralAbierta, setCentralAbierta] = useState(null)
+  const [macetaAbierta, setMacetaAbierta] = useState(null)
   const [ambienteParaCentral, setAmbienteParaCentral] = useState(null)
   const [ambientesActuales, setAmbientesActuales] = useState(() => usuario ? [] : ambientes)
   const [cargandoAmbientes, setCargandoAmbientes] = useState(Boolean(usuario))
@@ -115,8 +117,30 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
     : 0
 
   function elegirMenu(id) {
-    if (id === 'ambientes') setCentralAbierta(null)
+    if (id === 'ambientes') {
+      setMacetaAbierta(null)
+      setCentralAbierta(null)
+    }
     if (id === 'salir') onSalir?.()
+  }
+
+  if (centralAbierta && macetaAbierta) {
+    return (
+      <DetalleMaceta
+        ambiente={macetaAbierta.ambiente}
+        central={macetaAbierta.central}
+        maceta={macetaAbierta.maceta}
+        token={usuario ? leerSesion()?.token : undefined}
+        menuOpciones={MENU_CON_SALIR}
+        onMenu={elegirMenu}
+        alto={alto}
+        onVolverCentral={() => setMacetaAbierta(null)}
+        onVolverAmbientes={() => {
+          setMacetaAbierta(null)
+          setCentralAbierta(null)
+        }}
+      />
+    )
   }
 
   if (centralAbierta) {
@@ -128,6 +152,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         onMenu={elegirMenu}
         alto={alto}
         onVolver={() => setCentralAbierta(null)}
+        onAbrirMaceta={(maceta) => setMacetaAbierta({ ...centralAbierta, maceta })}
       />
     )
   }

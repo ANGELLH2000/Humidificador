@@ -17,6 +17,35 @@ export async function listarCentralesNuevas(req, res) {
   })
 }
 
+export async function listarLecturasMaceta(req, res) {
+  const { id, nombre } = req.params
+  if (!ObjectId.isValid(id) || typeof nombre !== 'string' || !nombre.trim()) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o la maceta.' })
+  }
+
+  const db = obtenerDB()
+  const centralId = new ObjectId(id)
+  const central = await db.collection('centrales').findOne({ _id: centralId, usuarioId: req.usuario.id })
+  if (!central || !central.macetas?.some((maceta) => maceta.nombre === nombre)) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o la maceta.' })
+  }
+
+  const lecturas = await db.collection('lecturas')
+    .find({ centralId, maceta: nombre })
+    .sort({ fecha: -1, _id: -1 })
+    .limit(500)
+    .toArray()
+
+  const lecturasPublicas = lecturas.reverse().map((lectura) => {
+    const salida = { ...lectura }
+    delete salida._id
+    delete salida.centralId
+    delete salida.maceta
+    return salida
+  })
+  res.json({ ok: true, lecturas: lecturasPublicas })
+}
+
 export async function asignarCentral(req, res) {
   const { id } = req.params
   const ambienteId = req.body?.ambienteId

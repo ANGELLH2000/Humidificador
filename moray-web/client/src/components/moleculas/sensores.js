@@ -1,4 +1,4 @@
-const SENSORES = {
+export const SENSORES = {
   temperatura: { etiqueta: 'Temperatura', unidad: ' °C' },
   humedad: { etiqueta: 'Humedad', unidad: ' %' },
   suelo: { etiqueta: 'Suelo', unidad: ' %' },

@@ -12,7 +12,7 @@ const MACETAS_EJEMPLO = [
   { nombre: 'Peperomia', planta: 'generica', estado: 'bien', conectado: 'Sensor de suelo', suelo: '41 %', aire: '—', agua: '—', nota: 'Sin novedades.' },
 ]
 
-export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver }) {
+export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver, onAbrirMaceta }) {
   const guardada = Boolean(central.id)
   const macetas = (guardada || central.macetas?.length ? central.macetas ?? [] : MACETAS_EJEMPLO).slice(0, 6)
   const ultimaLectura = !guardada ? 'hace 12 s' : central.minutos < 1 ? 'hace menos de 1 min' : `hace ${central.minutos} min`
@@ -43,7 +43,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
         </div>
 
         <div className={styles.macetas}>
-          {macetas.map((maceta, indice) => <TarjetaMaceta key={`${maceta.nombre}-${indice}`} maceta={maceta} />)}
+          {macetas.map((maceta, indice) => <TarjetaMaceta key={`${maceta.nombre}-${indice}`} maceta={maceta} onAbrir={onAbrirMaceta ? () => onAbrirMaceta(maceta) : undefined} />)}
         </div>
 
         {macetas.length < 6 && (
