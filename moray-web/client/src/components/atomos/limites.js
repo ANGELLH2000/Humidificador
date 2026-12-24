@@ -10,6 +10,10 @@ export const LIMITES = {
   EspacioLibre: { texto: 10, alto: [48, 160] },
 }
 
+// Umbrales de temperatura en °C para el Chip con temperatura: debajo de "baja" es frío,
+// encima de "alta" es calor y entre los dos es templado.
+export const UMBRALES_TEMPERATURA = { baja: 15, alta: 28 }
+
 // Corta un texto largo y deja "…" al final. En desarrollo avisa en la consola.
 export function recortar(texto, maximo, componente) {
   if (typeof texto !== 'string' || texto.length <= maximo) return texto

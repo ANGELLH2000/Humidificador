@@ -1,4 +1,4 @@
-import { LIMITES } from '../components/atomos/limites'
+import { LIMITES, UMBRALES_TEMPERATURA as U } from '../components/atomos/limites'
 
 const L = LIMITES
 const IMPORTAR = (n) => `import { ${n} } from '../components/atomos'`
@@ -110,18 +110,24 @@ export const FICHAS = [
     donde: 'Tarjeta de la central («1 de 6») y lecturas de cada maceta.',
     importar: IMPORTAR('Chip'),
     usar: `<Chip>1 de 6</Chip>
-<Chip tono="brote">{temperatura} °C</Chip>
-<Chip tono="dato" animar={false}>55 %</Chip>`,
+<Chip tono="dato" animar={false}>55 %</Chip>
+<Chip temperatura={temperatura} />   // elige frío, templado o calor solo
+<Chip tono="calor">Muy caliente</Chip>`,
     props: [
-      ['tono', '"claro" · "brote" · "dato"', '"claro"'],
+      ['tono', '"claro" · "brote" · "dato" · "frio" · "templado" · "calor"', '"claro"'],
+      ['temperatura', 'número en °C; elige el tono y muestra «número °C»', '—'],
       ['animar', 'true · false', 'true'],
       ['children', 'el dato que muestra', '—'],
     ],
     caracteristicas: [
       'Cada vez que el dato cambia, el fondo se llena de izquierda a derecha, de 0 a 100 % de ancho, con el color pasando de 30 a 100 % de opacidad.',
       'La animación dura 0,9 s y no se repite si el dato no cambia.',
+      `Colores de temperatura: azul para frío (menos de ${U.baja} °C), amarillo para templado (de ${U.baja} a ${U.alta} °C) y rojo para calor (más de ${U.alta} °C).`,
     ],
-    limites: [`Texto de ${L.Chip.texto} letras como máximo, en una sola línea.`],
+    limites: [
+      `Texto de ${L.Chip.texto} letras como máximo, en una sola línea.`,
+      'Los umbrales de temperatura se cambian en limites.js y los colores en tokens.css.',
+    ],
   },
   {
     nombre: 'EspacioLibre',

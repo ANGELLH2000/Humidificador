@@ -19,6 +19,11 @@
   --moray-problema: #B42318;
   --moray-apagado: #9AA39C;
 
+  /* temperatura (chips de lecturas) */
+  --moray-temp-baja: #2A6FAE;   /* frío: azul */
+  --moray-temp-media: #F2B630;  /* templado: amarillo */
+  --moray-temp-alta: #C0392B;   /* calor: rojo */
+
   /* letras */
   --moray-letra-titulo: 'Space Grotesk', system-ui, sans-serif;
   --moray-letra-texto: 'Inter', system-ui, sans-serif;

@@ -11,7 +11,7 @@ export default function Vitrina() {
   const [lectura, setLectura] = useState({ temp: 24, humedad: 55, macetas: 1 })
 
   const recargar = () => setLectura((l) => ({
-    temp: 18 + Math.round(Math.random() * 12),
+    temp: 8 + Math.round(Math.random() * 30),
     humedad: 30 + Math.round(Math.random() * 50),
     macetas: (l.macetas % 6) + 1,
   }))
@@ -48,6 +48,10 @@ export default function Vitrina() {
         <Chip>{`${lectura.macetas} de 6`}</Chip>
         <Chip tono="brote">{`${lectura.temp} °C`}</Chip>
         <Chip tono="dato">{`${lectura.humedad} %`}</Chip>
+        <Chip temperatura={lectura.temp} />
+        <Chip tono="frio">10 °C</Chip>
+        <Chip tono="templado">22 °C</Chip>
+        <Chip tono="calor">33 °C</Chip>
         <Boton variante="secundario" onClick={recargar}>Recargar datos</Boton>
       </>
     ),

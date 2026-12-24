@@ -21,6 +21,11 @@
 .brote { --chip-fondo: var(--moray-brote); color: var(--moray-verde); }
 .dato { --chip-fondo: var(--moray-dato); color: var(--moray-tinta); }
 .dato .texto { color: var(--moray-blanco); }
+.frio { --chip-fondo: var(--moray-temp-baja); color: var(--moray-tinta); }
+.frio .texto { color: var(--moray-blanco); }
+.templado { --chip-fondo: var(--moray-temp-media); color: var(--moray-tinta); }
+.calor { --chip-fondo: var(--moray-temp-alta); color: var(--moray-tinta); }
+.calor .texto { color: var(--moray-blanco); }
 
 @media (prefers-reduced-motion: reduce) {
   .animado { animation: none; }
