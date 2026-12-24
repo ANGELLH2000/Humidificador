@@ -1,5 +1,7 @@
-import { IconoCentral } from '../components/atomos'
+import { useState } from 'react'
+import { Boton, IconoCentral } from '../components/atomos'
 import { TarjetaMaceta } from '../components/moleculas'
+import FormularioNombreCentral from '../components/organismos/FormularioNombreCentral'
 import { PlantillaPanel } from '../components/plantillas'
 import styles from './DetalleCentral.module.css'
 
@@ -12,7 +14,8 @@ const MACETAS_EJEMPLO = [
   { nombre: 'Peperomia', planta: 'generica', estado: 'bien', conectado: 'Sensor de suelo', suelo: '41 %', aire: '—', agua: '—', nota: 'Sin novedades.' },
 ]
 
-export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver, onAbrirMaceta }) {
+export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver, onAbrirMaceta, onRenombrar }) {
+  const [renombrando, setRenombrando] = useState(false)
   const guardada = Boolean(central.id)
   const macetas = (guardada || central.macetas?.length ? central.macetas ?? [] : MACETAS_EJEMPLO).slice(0, 6)
   const ultimaLectura = !guardada ? 'hace 12 s' : central.minutos < 1 ? 'hace menos de 1 min' : `hace ${central.minutos} min`
@@ -36,6 +39,11 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
             <h1>{nombre}</h1>
             <span>En línea · {macetas.length} de 6 macetas · última lectura {ultimaLectura}</span>
           </div>
+          {onRenombrar && (
+            <div>
+              <Boton variante="secundario" onClick={() => setRenombrando(true)}>Cambiar nombre</Boton>
+            </div>
+          )}
         </header>
 
         <div className={styles.resumen}>
@@ -52,6 +60,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
           </p>
         )}
       </section>
+      {renombrando && <FormularioNombreCentral nombreActual={nombre} onClose={() => setRenombrando(false)} onGuardar={onRenombrar} />}
     </PlantillaPanel>
   )
 }

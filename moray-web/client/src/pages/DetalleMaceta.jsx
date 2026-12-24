@@ -128,13 +128,24 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
 
     setCargando(true)
     setError('')
-    listarLecturasMaceta(central.id, maceta.nombre, token).then((respuesta) => {
+    let primera = true
+    const cargar = () => listarLecturasMaceta(central.id, maceta.nombre, token).then((respuesta) => {
       if (!vigente) return
-      if (respuesta.ok) setLecturas(respuesta.lecturas ?? [])
-      else setError(respuesta.mensaje || 'No se pudieron cargar las mediciones.')
+      if (respuesta.ok) {
+        setLecturas(respuesta.lecturas ?? [])
+        setError('')
+      } else if (primera) {
+        setError(respuesta.mensaje || 'No se pudieron cargar las mediciones.')
+      }
+      primera = false
       setCargando(false)
     })
-    return () => { vigente = false }
+    cargar()
+    const intervalo = setInterval(cargar, 15000)
+    return () => {
+      vigente = false
+      clearInterval(intervalo)
+    }
   }, [central?.id, maceta.id, maceta.nombre, token])
 
   const ultima = lecturas.at(-1)

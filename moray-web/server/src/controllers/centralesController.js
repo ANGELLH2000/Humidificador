@@ -74,3 +74,26 @@ export async function asignarCentral(req, res) {
 
   res.json({ ok: true, central: { id: central._id.toString(), nombre: central.nombre, ambienteId: ambiente._id.toString() } })
 }
+
+export async function renombrarCentral(req, res) {
+  const { id } = req.params
+  const valor = req.body?.nombre
+  const nombre = typeof valor === 'string' ? valor.trim() : ''
+  const longitud = Array.from(nombre).length
+  if (longitud < 1 || longitud > 16) {
+    return res.status(400).json({ ok: false, mensaje: 'El nombre debe tener entre 1 y 16 caracteres.' })
+  }
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central.' })
+  }
+
+  const resultado = await obtenerDB().collection('centrales').updateOne(
+    { _id: new ObjectId(id), usuarioId: req.usuario.id },
+    { $set: { nombre } },
+  )
+  if (!resultado.matchedCount) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central.' })
+  }
+
+  res.json({ ok: true, central: { id, nombre } })
+}

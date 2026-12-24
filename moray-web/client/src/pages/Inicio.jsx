@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { matchPath, useLocation, useNavigate } from 'react-router'
 import { Boton, IconoMaceta } from '../components/atomos'
 import { AvisoPaso } from '../components/moleculas'
 import {
@@ -9,7 +10,7 @@ import {
   TarjetaCentral,
 } from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
-import { crearAmbiente as guardarAmbiente, listarAmbientes } from '../services/api'
+import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral } from '../services/api'
 import { leerSesion } from '../services/sesion'
 import DetalleCentral from './DetalleCentral'
 import DetalleMaceta from './DetalleMaceta'
@@ -43,8 +44,8 @@ const MENU_CON_SALIR = [
 
 export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }) {
   const [ventana, setVentana] = useState(null)
-  const [centralAbierta, setCentralAbierta] = useState(null)
-  const [macetaAbierta, setMacetaAbierta] = useState(null)
+  const { pathname } = useLocation()
+  const navegar = useNavigate()
   const [ambienteParaCentral, setAmbienteParaCentral] = useState(null)
   const [ambientesActuales, setAmbientesActuales] = useState(() => usuario ? [] : ambientes)
   const [cargandoAmbientes, setCargandoAmbientes] = useState(Boolean(usuario))
@@ -83,8 +84,17 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
       setCargandoAmbientes(false)
     })
 
+    const intervalo = setInterval(() => {
+      listarAmbientes(token).then((resultado) => {
+        if (!vigente || !resultado.ok) return
+        setAmbientesActuales(resultado.ambientes ?? [])
+        setErrorAmbientes('')
+      })
+    }, 15000)
+
     return () => {
       vigente = false
+      clearInterval(intervalo)
     }
   }, [usuario, ambientes])
 
@@ -116,29 +126,50 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
     ? Math.max(0, 6 - primeraCentral.macetas.length)
     : 0
 
-  function elegirMenu(id) {
-    if (id === 'ambientes') {
-      setMacetaAbierta(null)
-      setCentralAbierta(null)
+  const ruta = matchPath('/central/:centralId/maceta/:maceta', pathname) ?? matchPath('/central/:centralId', pathname)
+  const centralAbierta = ruta
+    ? ambientesActuales
+      .flatMap((ambiente) => (ambiente.centrales ?? []).map((central) => ({ ambiente: ambiente.nombre, central })))
+      .find(({ central }) => String(central.id ?? central.nombre) === ruta.params.centralId)
+    : undefined
+  const macetaAbierta = ruta?.params.maceta
+    ? centralAbierta?.central.macetas?.find((maceta) => maceta.nombre === ruta.params.maceta)
+    : undefined
+  const rutaCentral = (central) => `/central/${encodeURIComponent(central.id ?? central.nombre)}`
+
+  async function renombrar(nombre) {
+    const token = leerSesion()?.token
+    if (!token) {
+      return { ok: false, mensaje: 'No se encontró una sesión válida. Vuelve a ingresar.' }
     }
+    const id = centralAbierta.central.id
+    const resultado = await renombrarCentral(id, nombre, token)
+    if (resultado.ok) {
+      setAmbientesActuales((actuales) => actuales.map((ambiente) => ({
+        ...ambiente,
+        centrales: (ambiente.centrales ?? []).map((central) => central.id === id ? { ...central, nombre } : central),
+      })))
+    }
+    return resultado
+  }
+
+  function elegirMenu(id) {
+    if (id === 'ambientes') navegar('/')
     if (id === 'salir') onSalir?.()
   }
 
   if (centralAbierta && macetaAbierta) {
     return (
       <DetalleMaceta
-        ambiente={macetaAbierta.ambiente}
-        central={macetaAbierta.central}
-        maceta={macetaAbierta.maceta}
+        ambiente={centralAbierta.ambiente}
+        central={centralAbierta.central}
+        maceta={macetaAbierta}
         token={usuario ? leerSesion()?.token : undefined}
         menuOpciones={MENU_CON_SALIR}
         onMenu={elegirMenu}
         alto={alto}
-        onVolverCentral={() => setMacetaAbierta(null)}
-        onVolverAmbientes={() => {
-          setMacetaAbierta(null)
-          setCentralAbierta(null)
-        }}
+        onVolverCentral={() => navegar(rutaCentral(centralAbierta.central))}
+        onVolverAmbientes={() => navegar('/')}
       />
     )
   }
@@ -151,8 +182,9 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         menuOpciones={MENU_CON_SALIR}
         onMenu={elegirMenu}
         alto={alto}
-        onVolver={() => setCentralAbierta(null)}
-        onAbrirMaceta={(maceta) => setMacetaAbierta({ ...centralAbierta, maceta })}
+        onVolver={() => navegar('/')}
+        onRenombrar={usuario && centralAbierta.central.id ? renombrar : undefined}
+        onAbrirMaceta={(maceta) => navegar(`${rutaCentral(centralAbierta.central)}/maceta/${encodeURIComponent(maceta.nombre)}`)}
       />
     )
   }
@@ -267,7 +299,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
                         nombre={central.nombre}
                         minutos={central.minutos}
                         macetas={central.macetas}
-                        onEntrar={() => setCentralAbierta({ ambiente: ambiente.nombre, central })}
+                        onEntrar={() => navegar(rutaCentral(central))}
                       />
                     ))}
                   </Ambiente>

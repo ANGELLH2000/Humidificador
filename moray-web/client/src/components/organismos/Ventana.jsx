@@ -1,6 +1,6 @@
 import styles from './Ventana.module.css'
 
-export default function Ventana({ titulo, texto, onClose, children }) {
+export default function Ventana({ etiqueta = 'Nuevo', titulo, texto, onClose, children }) {
   return (
     <div className={styles.fondo}>
       <section
@@ -12,7 +12,7 @@ export default function Ventana({ titulo, texto, onClose, children }) {
       >
         <header className={styles.cabecera}>
           <div className={styles.encabezadoTexto}>
-            <span className={styles.etiqueta}>Nuevo</span>
+            <span className={styles.etiqueta}>{etiqueta}</span>
             <h2 id="titulo-ventana" className={styles.titulo}>{titulo}</h2>
             <p id="texto-ventana" className={styles.texto}>{texto}</p>
           </div>
