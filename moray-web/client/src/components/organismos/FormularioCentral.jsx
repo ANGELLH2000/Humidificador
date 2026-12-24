@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Boton, IconoCentral } from '../atomos'
-import { listarCentralesNuevas, asignarCentral } from '../../services/api'
+import { listarCentralesNuevas, asignarCentral, generarCodigo } from '../../services/api'
 import Ventana from './Ventana'
 import styles from './FormularioCentral.module.css'
 
@@ -11,6 +11,8 @@ export default function FormularioCentral({ ambientes = [], token, onClose, onAg
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
+  const [emparejamiento, setEmparejamiento] = useState(null)
+  const [generando, setGenerando] = useState(false)
 
   useEffect(() => {
     let vigente = true
@@ -24,6 +26,39 @@ export default function FormularioCentral({ ambientes = [], token, onClose, onAg
     })
     return () => { vigente = false }
   }, [token])
+
+  useEffect(() => {
+    if (!emparejamiento) return
+    let vigente = true
+    const consulta = setInterval(async () => {
+      const respuesta = await listarCentralesNuevas(token)
+      if (!vigente || !respuesta.ok) return
+      const lista = respuesta.centrales ?? []
+      const nueva = lista.find((opcion) => !emparejamiento.previas.includes(opcion.id))
+      if (!nueva) return
+      setCentrales(lista)
+      setCentralId(nueva.id)
+      setEmparejamiento(null)
+    }, 4000)
+    const vence = setTimeout(() => setEmparejamiento(null), 10 * 60 * 1000)
+    return () => {
+      vigente = false
+      clearInterval(consulta)
+      clearTimeout(vence)
+    }
+  }, [emparejamiento, token])
+
+  async function pedirCodigo() {
+    setError('')
+    setGenerando(true)
+    const respuesta = await generarCodigo(token)
+    setGenerando(false)
+    if (!respuesta.ok) {
+      setError(respuesta.mensaje || 'No se pudo generar el código.')
+      return
+    }
+    setEmparejamiento({ codigo: respuesta.codigo, previas: centrales.map((opcion) => opcion.id) })
+  }
 
   const central = centrales.find((opcion) => opcion.id === centralId)
   const ambienteElegido = ambientes.find((ambiente) => ambiente.id === ambienteId)
@@ -75,13 +110,24 @@ export default function FormularioCentral({ ambientes = [], token, onClose, onAg
             <span className={styles.numero}>2</span>
             <div className={styles.detalle}>
               <h3 className={styles.tituloPaso}>Conecta la central nueva</h3>
-              <p className={styles.ayuda}>Enchúfala cerca de las otras y mantén presionado su botón 3 segundos, hasta que su luz parpadee.</p>
+              <p className={styles.ayuda}>Enchúfala, genera un código y envíaselo a la central.</p>
+              <div className={styles.emparejar}>
+                {emparejamiento && (
+                  <p className={styles.codigo} role="status">
+                    <strong>{emparejamiento.codigo}</strong>
+                    <span>Vence en 10 minutos. Esperando la central…</span>
+                  </p>
+                )}
+                <Boton variante="secundario" onClick={pedirCodigo} disabled={generando || cargando}>
+                  {generando ? 'Generando…' : 'Generar código'}
+                </Boton>
+              </div>
               {centrales.length === 0 ? (
                 <div className={styles.centralEncontrada}>
                   <span className={styles.iconoCentral}><IconoCentral /></span>
                   <span className={styles.infoCentral}>
                     <strong>{cargando ? 'Buscando central…' : 'No se encontró ninguna central'}</strong>
-                    <span>Enciéndela y vuelve a abrir esta ventana.</span>
+                    <span>Genera un código para conectarla.</span>
                   </span>
                 </div>
               ) : (

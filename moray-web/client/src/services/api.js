@@ -44,3 +44,5 @@ export const listarCentralesNuevas = (token) => pedir('/api/centrales/nuevas', {
 
 export const asignarCentral = (id, ambienteId, token) =>
   pedir(`/api/centrales/${encodeURIComponent(id)}`, { metodo: 'PATCH', datos: { ambienteId }, token })
+
+export const generarCodigo = (token) => pedir('/api/dispositivos/codigo', { metodo: 'POST', token })

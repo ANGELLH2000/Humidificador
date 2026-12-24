@@ -92,6 +92,28 @@
   color: var(--moray-verde);
 }
 
+.emparejar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.codigo {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  color: var(--moray-gris);
+  font-size: 0.8125rem;
+}
+
+.codigo strong {
+  color: var(--moray-verde);
+  font-family: var(--moray-letra-titulo);
+  font-size: 2rem;
+  letter-spacing: 6px;
+}
+
 .centralEncontrada {
   min-width: 0;
   min-height: 80px;
