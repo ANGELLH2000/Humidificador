@@ -13,7 +13,7 @@ export default function PlantillaIngreso({ children, alto = '100vh' }) {
           <ellipse cx="60" cy="52" rx="32" ry="16" /><ellipse cx="60" cy="58" rx="20" ry="9" />
         </svg>
         <div className={styles.capa}>
-          <LogoMoray variante="oscuro" alto={48} />
+          <LogoMoray variante="oscuro" alto={80} />
         </div>
         <div className={styles.capa}>
           <p className={styles.frase}>Cada planta, su clima</p>
