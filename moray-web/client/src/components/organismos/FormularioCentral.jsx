@@ -6,7 +6,8 @@ import styles from './FormularioCentral.module.css'
 
 export default function FormularioCentral({ ambientes = [], token, onClose, onAgregarAmbiente, onAsignada, ambienteInicialId }) {
   const [ambienteId, setAmbienteId] = useState(ambienteInicialId ?? ambientes[0]?.id ?? '')
-  const [central, setCentral] = useState(null)
+  const [centrales, setCentrales] = useState([])
+  const [centralId, setCentralId] = useState('')
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
@@ -15,13 +16,16 @@ export default function FormularioCentral({ ambientes = [], token, onClose, onAg
     let vigente = true
     listarCentralesNuevas(token).then((respuesta) => {
       if (!vigente) return
-      if (respuesta.ok) setCentral(respuesta.centrales?.[0] ?? null)
-      else setError(respuesta.mensaje || 'No se pudo buscar la central.')
+      if (respuesta.ok) {
+        setCentrales(respuesta.centrales ?? [])
+        setCentralId(respuesta.centrales?.[0]?.id ?? '')
+      } else setError(respuesta.mensaje || 'No se pudo buscar la central.')
       setCargando(false)
     })
     return () => { vigente = false }
   }, [token])
 
+  const central = centrales.find((opcion) => opcion.id === centralId)
   const ambienteElegido = ambientes.find((ambiente) => ambiente.id === ambienteId)
   const puedeAgregar = Boolean(central && ambienteElegido && !cargando && !guardando)
   const textoBoton = ambienteElegido ? `Agregar a ${ambienteElegido.nombre}`.slice(0, 20) : 'Agregar central'
@@ -71,14 +75,30 @@ export default function FormularioCentral({ ambientes = [], token, onClose, onAg
             <div className={styles.detalle}>
               <h3 className={styles.tituloPaso}>Conecta la central nueva</h3>
               <p className={styles.ayuda}>Enchúfala cerca de las otras y mantén presionado su botón 3 segundos, hasta que su luz parpadee.</p>
-              <div className={styles.centralEncontrada}>
-                <span className={styles.iconoCentral}><IconoCentral /></span>
-                <span className={styles.infoCentral}>
-                  <strong>{cargando ? 'Buscando central…' : central?.nombre ?? 'No se encontró ninguna central'}</strong>
-                  <span>{central ? `Lista para unirse a ${ambienteElegido?.nombre ?? 'un ambiente'}` : 'Enciéndela y vuelve a abrir esta ventana.'}</span>
-                </span>
-                {central && <span className={styles.estado}>Conectada</span>}
-              </div>
+              {centrales.length === 0 ? (
+                <div className={styles.centralEncontrada}>
+                  <span className={styles.iconoCentral}><IconoCentral /></span>
+                  <span className={styles.infoCentral}>
+                    <strong>{cargando ? 'Buscando central…' : 'No se encontró ninguna central'}</strong>
+                    <span>Enciéndela y vuelve a abrir esta ventana.</span>
+                  </span>
+                </div>
+              ) : (
+                <div className={styles.centrales} role="radiogroup" aria-label="Elegir central">
+                  {centrales.map((opcion) => (
+                    <label className={`${styles.centralEncontrada} ${styles.centralOpcion}`} key={opcion.id}>
+                      <input type="radio" name="centralNueva" value={opcion.id}
+                        checked={centralId === opcion.id} onChange={() => setCentralId(opcion.id)} />
+                      <span className={styles.iconoCentral}><IconoCentral /></span>
+                      <span className={styles.infoCentral}>
+                        <strong>{opcion.nombre}</strong>
+                        <span>Lista para unirse a {ambienteElegido?.nombre ?? 'un ambiente'}</span>
+                      </span>
+                      <span className={styles.estado}>Conectada</span>
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         </div>
