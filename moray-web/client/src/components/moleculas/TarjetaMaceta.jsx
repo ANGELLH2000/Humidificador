@@ -12,10 +12,10 @@ export default function TarjetaMaceta({ maceta }) {
   ]
 
   return (
-    <article className={`${styles.tarjeta} ${necesitaAlgo ? styles.atencion : ''}`}>
+    <article data-animar className={`${styles.tarjeta} ${necesitaAlgo ? styles.atencion : ''}`}>
       <div className={styles.encabezado}>
         <div className={styles.icono}>
-          <IconoMaceta planta={maceta.planta || 'generica'} tamano={42} animado={false} />
+          <IconoMaceta planta={maceta.planta || 'generica'} tamano={42} />
         </div>
         <div className={styles.identidad}>
           <h2>{maceta.nombre}</h2>

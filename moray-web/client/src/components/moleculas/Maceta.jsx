@@ -18,7 +18,7 @@ export default function Maceta({ nombre, planta = 'genérica', estado, alto = 80
     </>
   )
   if (onClick) {
-    return <button type="button" className={`${clases} ${styles.boton}`} style={{ height: alto }} onClick={onClick}>{contenido}</button>
+    return <button type="button" data-animar className={`${clases} ${styles.boton}`} style={{ height: alto }} onClick={onClick}>{contenido}</button>
   }
-  return <div className={clases} style={{ height: alto }}>{contenido}</div>
+  return <div data-animar className={clases} style={{ height: alto }}>{contenido}</div>
 }
