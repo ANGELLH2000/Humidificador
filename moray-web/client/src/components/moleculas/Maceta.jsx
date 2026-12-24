@@ -7,6 +7,7 @@ import styles from './Maceta.module.css'
 // Con onClick se vuelve un botón (para entrar al detalle de la maceta).
 export default function Maceta({ nombre, planta = 'genérica', estado, alto = 80, onClick }) {
   const texto = recortar(nombre, LIMITES.Maceta.nombre, 'Maceta')
+  const clases = `${styles.maceta} ${estado === 'atencion' ? styles.atencion : ''}`
   const contenido = (
     <>
       {estado && estado !== 'bien' && (
@@ -17,7 +18,7 @@ export default function Maceta({ nombre, planta = 'genérica', estado, alto = 80
     </>
   )
   if (onClick) {
-    return <button type="button" className={`${styles.maceta} ${styles.boton}`} style={{ height: alto }} onClick={onClick}>{contenido}</button>
+    return <button type="button" className={`${clases} ${styles.boton}`} style={{ height: alto }} onClick={onClick}>{contenido}</button>
   }
-  return <div className={styles.maceta} style={{ height: alto }}>{contenido}</div>
+  return <div className={clases} style={{ height: alto }}>{contenido}</div>
 }

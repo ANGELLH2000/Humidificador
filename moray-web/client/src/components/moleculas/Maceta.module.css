@@ -14,6 +14,8 @@
   font-family: var(--moray-letra-texto);
 }
 .nombre { max-width: 100%; font-size: 12px; font-weight: 600; color: var(--moray-verde); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.atencion { background: var(--moray-atencion-fondo); border: 2px solid var(--moray-atencion-borde); --moray-color-maceta: var(--moray-atencion-maceta); }
+.atencion .nombre { color: var(--moray-atencion-tinta); }
 .aviso { position: absolute; top: 8px; right: 8px; display: flex; }
 .boton { cursor: pointer; transition: transform 0.15s, box-shadow 0.2s; }
 .boton:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(27, 61, 38, 0.18); }
