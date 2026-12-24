@@ -1,4 +1,4 @@
-import { EspacioLibre } from '../atomos'
+import { Boton, EspacioLibre } from '../atomos'
 import { MAX_MACETAS } from '../atomos/limites'
 import { EncabezadoCentral, Maceta } from '../moleculas'
 import styles from './TarjetaCentral.module.css'
@@ -20,7 +20,7 @@ export default function TarjetaCentral({ nombre, minutos = 0, macetas = [], onEn
   const lista = macetas.slice(0, MAX_MACETAS)
   const [textoResumen, estado] = resumen(lista)
   return (
-    <article className={styles.tarjeta}>
+    <article className={`${styles.tarjeta} ${onEntrar ? styles.clicable : ''}`} onClick={onEntrar}>
       <EncabezadoCentral nombre={nombre} minutos={minutos} macetas={lista.length} />
       <div className={styles.lugares}>
         {Array.from({ length: MAX_MACETAS }, (_, i) => {
@@ -33,7 +33,7 @@ export default function TarjetaCentral({ nombre, minutos = 0, macetas = [], onEn
       </div>
       <div className={styles.pie}>
         <span className={`${styles.resumen} ${styles[estado]}`}>{textoResumen}</span>
-        {onEntrar && <button type="button" className={styles.entrar} onClick={onEntrar}>Entrar →</button>}
+        {onEntrar && <div><Boton>Entrar →</Boton></div>}
       </div>
     </article>
   )

@@ -48,6 +48,9 @@ export const asignarCentral = (id, ambienteId, token) =>
 export const renombrarCentral = (id, nombre, token) =>
   pedir(`/api/centrales/${encodeURIComponent(id)}/nombre`, { metodo: 'PATCH', datos: { nombre }, token })
 
+export const eliminarCentral = (id, token) =>
+  pedir(`/api/centrales/${encodeURIComponent(id)}`, { metodo: 'DELETE', token })
+
 export const generarCodigo = (token) => pedir('/api/dispositivos/codigo', { metodo: 'POST', token })
 
 export const listarLecturasMaceta = (centralId, nombre, token) =>

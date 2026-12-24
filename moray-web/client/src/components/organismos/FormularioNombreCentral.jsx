@@ -28,7 +28,7 @@ export default function FormularioNombreCentral({ nombreActual, onClose, onGuard
   }
 
   return (
-    <Ventana etiqueta="Editar" titulo="Cambiar nombre" texto="Ponle a tu central el nombre que quieras." onClose={onClose}>
+    <Ventana etiqueta="Editar" titulo="Editar central" texto="Ponle a tu central el nombre que quieras." onClose={onClose}>
       <form onSubmit={guardar}>
         <div className={styles.detalle}>
           <label className={styles.etiqueta} htmlFor="nombre-central">Nombre de la central</label>

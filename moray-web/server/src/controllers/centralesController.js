@@ -97,3 +97,21 @@ export async function renombrarCentral(req, res) {
 
   res.json({ ok: true, central: { id, nombre } })
 }
+
+export async function eliminarCentral(req, res) {
+  const { id } = req.params
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central.' })
+  }
+
+  const db = obtenerDB()
+  const centralId = new ObjectId(id)
+  const central = await db.collection('centrales').findOne({ _id: centralId, usuarioId: req.usuario.id })
+  if (!central) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central.' })
+  }
+
+  await db.collection('lecturas').deleteMany({ centralId })
+  await db.collection('centrales').deleteOne({ _id: centralId })
+  res.json({ ok: true })
+}

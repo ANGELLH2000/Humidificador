@@ -10,7 +10,7 @@ import {
   TarjetaCentral,
 } from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
-import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral } from '../services/api'
+import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral, eliminarCentral } from '../services/api'
 import { leerSesion } from '../services/sesion'
 import DetalleCentral from './DetalleCentral'
 import DetalleMaceta from './DetalleMaceta'
@@ -153,6 +153,23 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
     return resultado
   }
 
+  async function eliminar() {
+    const token = leerSesion()?.token
+    if (!token) {
+      return { ok: false, mensaje: 'No se encontró una sesión válida. Vuelve a ingresar.' }
+    }
+    const id = centralAbierta.central.id
+    const resultado = await eliminarCentral(id, token)
+    if (resultado.ok) {
+      setAmbientesActuales((actuales) => actuales.map((ambiente) => ({
+        ...ambiente,
+        centrales: (ambiente.centrales ?? []).filter((central) => central.id !== id),
+      })))
+      navegar('/')
+    }
+    return resultado
+  }
+
   function elegirMenu(id) {
     if (id === 'ambientes') navegar('/')
     if (id === 'salir') onSalir?.()
@@ -184,6 +201,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         alto={alto}
         onVolver={() => navegar('/')}
         onRenombrar={usuario && centralAbierta.central.id ? renombrar : undefined}
+        onEliminar={usuario && centralAbierta.central.id ? eliminar : undefined}
         onAbrirMaceta={(maceta) => navegar(`${rutaCentral(centralAbierta.central)}/maceta/${encodeURIComponent(maceta.nombre)}`)}
       />
     )
