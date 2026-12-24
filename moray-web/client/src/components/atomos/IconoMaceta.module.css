@@ -1,0 +1,22 @@
+.icono { display: inline-flex; flex: none; }
+.fondo { background: var(--moray-anden); }
+.planta, .maceta { transform-box: view-box; }
+.planta { transform-origin: 20px 24px; }   /* gira desde la base, donde sale de la tierra */
+.maceta { transform-origin: 20px 36px; }
+
+.animado:hover .planta { animation: mecer 1.2s ease-in-out infinite; }
+.animado:hover .maceta { animation: saltito 0.4s ease-out; }
+
+@keyframes mecer {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes saltito {
+  0%, 100% { transform: scale(1, 1); }
+  40% { transform: scale(1.06, 0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animado:hover .planta, .animado:hover .maceta { animation: none; }
+}

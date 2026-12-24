@@ -14,6 +14,11 @@ export const LIMITES = {
 // encima de "alta" es calor y entre los dos es templado.
 export const UMBRALES_TEMPERATURA = { baja: 15, alta: 28 }
 
+// Quita tildes y pasa a minúsculas: así "Genérica", "genérica" y "generica" son lo mismo.
+export function normalizar(nombre) {
+  return String(nombre).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+}
+
 // Corta un texto largo y deja "…" al final. En desarrollo avisa en la consola.
 export function recortar(texto, maximo, componente) {
   if (typeof texto !== 'string' || texto.length <= maximo) return texto

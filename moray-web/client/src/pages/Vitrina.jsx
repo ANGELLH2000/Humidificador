@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre } from '../components/atomos'
 import { FICHAS } from './fichasAtomos'
-import { NOMBRES_PLANTAS } from '../components/atomos/plantas'
+import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
 import styles from './Vitrina.module.css'
 
 // Vitrina de átomos: una ficha por átomo con su muestra en vivo, cómo se importa,
@@ -48,7 +48,7 @@ export default function Vitrina() {
         {NOMBRES_PLANTAS.map((n) => (
           <figure key={n} className={styles.planta}>
             <IconoMaceta planta={n} tamano={44} conFondo />
-            <figcaption>{n}</figcaption>
+            <figcaption>{PLANTAS[n].etiqueta}</figcaption>
           </figure>
         ))}
       </>
@@ -59,7 +59,7 @@ export default function Vitrina() {
         <Chip tono="brote">{`${lectura.temp} °C`}</Chip>
         <Chip tono="dato">{`${lectura.humedad} %`}</Chip>
         <Chip temperatura={lectura.temp} />
-        <Chip tono="frio">10 °C</Chip>
+        <Chip tono="frío">10 °C</Chip>
         <Chip tono="templado">22 °C</Chip>
         <Chip tono="calor">33 °C</Chip>
         <Boton variante="secundario" onClick={recargar}>Recargar datos</Boton>

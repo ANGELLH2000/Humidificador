@@ -1,5 +1,5 @@
 import { LIMITES, UMBRALES_TEMPERATURA as U } from '../components/atomos/limites'
-import { NOMBRES_PLANTAS } from '../components/atomos/plantas'
+import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
 
 const L = LIMITES
 const IMPORTAR = (n) => `import { ${n} } from '../components/atomos'`
@@ -98,9 +98,11 @@ export const FICHAS = [
     importar: IMPORTAR('IconoMaceta'),
     usar: `<IconoMaceta />
 <IconoMaceta planta="helecho" />
-<IconoMaceta planta="tomate" tamano={44} conFondo />`,
+<IconoMaceta planta="orquídea" tamano={44} conFondo />
+<IconoMaceta planta="tomate" animado={false} />`,
     props: [
-      ['planta', NOMBRES_PLANTAS.map((n) => `"${n}"`).join(' · '), '"generica"'],
+      ['planta', NOMBRES_PLANTAS.map((n) => `"${PLANTAS[n].etiqueta.toLowerCase()}"`).join(' · ') + ' (con o sin tilde)', '"genérica"'],
+      ['animado', 'true · false', 'true'],
       ['tamano', 'número en píxeles', '40'],
       ['conFondo', 'true · false', 'false'],
     ],
@@ -108,11 +110,13 @@ export const FICHAS = [
       'Todas las plantas comparten la misma maceta; solo cambia lo que crece encima.',
       'La genérica es la de ejemplo y la que se usa si no se dice qué planta es.',
       'Con conFondo se dibuja sobre un cuadro color Andén.',
+      'Al pasar el mouse la planta se mece desde la base y la maceta da un saltito; con animado={false} se queda quieta.',
+      'Los nombres aceptan tilde o no: "genérica" y "generica" dibujan lo mismo.',
     ],
     limites: [
       `Tamaño entre ${L.IconoMaceta.tamano[0]} y ${L.IconoMaceta.tamano[1]} px.`,
       `Solo los nombres de la lista (${NOMBRES_PLANTAS.length}); un nombre desconocido dibuja la genérica y avisa en la consola.`,
-      'Una planta nueva se agrega con su dibujo en plantas.jsx; su nombre aparece solo en esta ficha.',
+      'Para sumar una planta se crea un archivo en atomos/plantas/ (por ejemplo lavanda.jsx) con su nombre, etiqueta y dibujo; aparece sola en esta ficha y en la muestra. Pensado para crecer a 50 o más.',
     ],
   },
   {
@@ -123,9 +127,9 @@ export const FICHAS = [
     usar: `<Chip>1 de 6</Chip>
 <Chip tono="dato" animar={false}>55 %</Chip>
 <Chip temperatura={temperatura} />   // elige frío, templado o calor solo
-<Chip tono="calor">Muy caliente</Chip>`,
+<Chip tono="frío">Muy frío</Chip>`,
     props: [
-      ['tono', '"claro" · "brote" · "dato" · "frio" · "templado" · "calor"', '"claro"'],
+      ['tono', '"claro" · "brote" · "dato" · "frío" · "templado" · "calor" (con o sin tilde)', '"claro"'],
       ['temperatura', 'número en °C; elige el tono y muestra «número °C»', '—'],
       ['animar', 'true · false', 'true'],
       ['children', 'el dato que muestra', '—'],
