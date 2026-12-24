@@ -16,6 +16,10 @@
   /* estados */
   --moray-bien: #2F8F46;
   --moray-atencion: #B7791F;
+  --moray-atencion-fondo: #FFF1D6;
+  --moray-atencion-tinta: #8A4B00;
+  --moray-atencion-borde: #F2C879;
+  --moray-atencion-maceta: #C77700;
   --moray-problema: #B42318;
   --moray-apagado: #9AA39C;
 

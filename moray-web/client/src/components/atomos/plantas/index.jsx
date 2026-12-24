@@ -13,4 +13,4 @@ export const NOMBRES_PLANTAS = Object.keys(PLANTAS).sort((a, b) =>
   a === 'generica' ? -1 : b === 'generica' ? 1 : a.localeCompare(b, 'es'))
 
 // La maceta es la misma para todas las plantas.
-export const MACETA = <path d="M10 24h20l-1 3h-18zM11.5 27h17l-2 9h-13z" fill="var(--moray-verde)" />
+export const MACETA = <path d="M10 24h20l-1 3h-18zM11.5 27h17l-2 9h-13z" fill="var(--moray-color-maceta, var(--moray-verde))" />

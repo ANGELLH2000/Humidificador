@@ -28,7 +28,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
         </nav>
 
         <header className={styles.cabecera}>
-          <div className={styles.iconoCentral}><IconoCentral tamano={40} /></div>
+          <IconoCentral tamano={64} invertido />
           <div className={styles.infoCentral}>
             <p>{ambiente}</p>
             <h1>{nombre}</h1>
@@ -45,7 +45,11 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
           {macetas.map((maceta, indice) => <TarjetaMaceta key={`${maceta.nombre}-${indice}`} maceta={maceta} />)}
         </div>
 
-        {macetas.length === 6 && <p className={styles.llena}>Esta central está llena.</p>}
+        {macetas.length < 6 && (
+          <p className={styles.libres}>
+            {macetas.length === 5 ? 'Queda 1 lugar libre' : `Quedan ${6 - macetas.length} lugares libres`} en esta central.
+          </p>
+        )}
       </section>
     </PlantillaPanel>
   )
