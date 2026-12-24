@@ -34,3 +34,8 @@ export const registrar = ({ nombre, correo, contrasena }) =>
   pedir('/api/auth/registro', { metodo: 'POST', datos: { nombre, correo, contrasena } })
 
 export const quienSoy = (token) => pedir('/api/auth/yo', { token })
+
+export const listarAmbientes = (token) => pedir('/api/ambientes', { token })
+
+export const crearAmbiente = ({ nombre }, token) =>
+  pedir('/api/ambientes', { metodo: 'POST', datos: { nombre }, token })

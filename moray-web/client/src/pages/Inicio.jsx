@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Boton, IconoMaceta } from '../components/atomos'
 import { AvisoPaso } from '../components/moleculas'
 import {
@@ -9,6 +9,8 @@ import {
   TarjetaCentral,
 } from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
+import { crearAmbiente as guardarAmbiente, listarAmbientes } from '../services/api'
+import { leerSesion } from '../services/sesion'
 import DetalleCentral from './DetalleCentral'
 import styles from './Inicio.module.css'
 
@@ -41,7 +43,64 @@ const MENU_CON_SALIR = [
 export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }) {
   const [ventana, setVentana] = useState(null)
   const [centralAbierta, setCentralAbierta] = useState(null)
-  const primeraCentral = ambientes[0]?.centrales?.[0]
+  const [ambientesActuales, setAmbientesActuales] = useState(() => usuario ? [] : ambientes)
+  const [cargandoAmbientes, setCargandoAmbientes] = useState(Boolean(usuario))
+  const [errorAmbientes, setErrorAmbientes] = useState('')
+
+  useEffect(() => {
+    let vigente = true
+    if (!usuario) {
+      setAmbientesActuales(ambientes)
+      setCargandoAmbientes(false)
+      setErrorAmbientes('')
+      return () => {
+        vigente = false
+      }
+    }
+
+    setAmbientesActuales([])
+    setCargandoAmbientes(true)
+    setErrorAmbientes('')
+    const token = leerSesion()?.token
+    if (!token) {
+      setErrorAmbientes('No se encontró una sesión válida. Vuelve a ingresar.')
+      setCargandoAmbientes(false)
+      return () => {
+        vigente = false
+      }
+    }
+
+    listarAmbientes(token).then((resultado) => {
+      if (!vigente) return
+      if (resultado.ok) {
+        setAmbientesActuales(resultado.ambientes ?? [])
+      } else {
+        setErrorAmbientes(resultado.mensaje || 'No se pudieron cargar tus ambientes.')
+      }
+      setCargandoAmbientes(false)
+    })
+
+    return () => {
+      vigente = false
+    }
+  }, [usuario, ambientes])
+
+  async function crearAmbiente(nombre) {
+    if (!usuario) {
+      return { ok: false, mensaje: 'Inicia sesión para guardar un ambiente.' }
+    }
+    const token = leerSesion()?.token
+    if (!token) {
+      return { ok: false, mensaje: 'No se encontró una sesión válida. Vuelve a ingresar.' }
+    }
+    const resultado = await guardarAmbiente({ nombre }, token)
+    if (resultado.ok && resultado.ambiente) {
+      setAmbientesActuales((actuales) => [...actuales, resultado.ambiente])
+    }
+    return resultado
+  }
+
+  const primeraCentral = ambientesActuales[0]?.centrales?.[0]
   const espaciosLibres = primeraCentral
     ? Math.max(0, 6 - primeraCentral.macetas.length)
     : 0
@@ -64,7 +123,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
     )
   }
 
-  const subtitulo = ambientes.length
+  const subtitulo = ambientesActuales.length
     ? usuario?.nombre
       ? `Hola, ${usuario.nombre}`
       : 'Tu primera central ya está conectada'
@@ -80,12 +139,18 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         titulo="Tus ambientes"
         alto={alto}
         accion={
-          ambientes.length > 0 ? (
+          ambientesActuales.length > 0 ? (
             <Boton onClick={() => setVentana('ambiente')}>+ Agregar ambiente</Boton>
           ) : undefined
         }
       >
-        {ambientes.length === 0 ? (
+        {cargandoAmbientes ? (
+          <div className={styles.filaCompleta} role="status" aria-busy="true">
+            Cargando tus ambientes...
+          </div>
+        ) : errorAmbientes ? (
+          <div className={styles.filaCompleta} role="alert">{errorAmbientes}</div>
+        ) : ambientesActuales.length === 0 ? (
           <section className={`${styles.filaCompleta} ${styles.bienvenida}`}>
             <div className={styles.iconoPlanta}>
               <IconoMaceta planta="generica" tamano={48} animado={false} />
@@ -142,7 +207,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
               </div>
             )}
 
-            {ambientes.map((ambiente) => {
+            {ambientesActuales.map((ambiente) => {
               const centrales = ambiente.centrales ?? []
               const totalMacetas = centrales.reduce(
                 (total, central) => total + (central.macetas?.length ?? 0),
@@ -154,7 +219,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
               } · ${totalMacetas} ${totalMacetas === 1 ? 'maceta' : 'macetas'}`
 
               return (
-                <div className={styles.filaCompleta} key={ambiente.nombre}>
+                <div className={styles.filaCompleta} key={ambiente.id ?? ambiente.nombre}>
                   <Ambiente
                     nombre={ambiente.nombre}
                     resumen={resumen}
@@ -177,10 +242,10 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         )}
       </PlantillaPanel>
 
-      {ventana === 'ambiente' && <FormularioAmbiente onClose={() => setVentana(null)} />}
+      {ventana === 'ambiente' && <FormularioAmbiente onClose={() => setVentana(null)} onCrear={crearAmbiente} />}
       {ventana === 'central' && (
         <FormularioCentral
-          ambientes={ambientes}
+          ambientes={ambientesActuales}
           onClose={() => setVentana(null)}
           onAgregarAmbiente={() => setVentana('ambiente')}
         />
