@@ -1,4 +1,5 @@
 import { LIMITES, UMBRALES_TEMPERATURA as U } from '../components/atomos/limites'
+import { NOMBRES_PLANTAS } from '../components/atomos/plantas'
 
 const L = LIMITES
 const IMPORTAR = (n) => `import { ${n} } from '../components/atomos'`
@@ -92,17 +93,27 @@ export const FICHAS = [
   },
   {
     nombre: 'IconoMaceta',
-    descripcion: 'Una planta en su maceta.',
+    descripcion: 'Una planta en su maceta. Hay un dibujo por tipo de planta y se elige por su nombre.',
     donde: 'Dentro de la pastilla Maceta y en el detalle de cada planta.',
     importar: IMPORTAR('IconoMaceta'),
     usar: `<IconoMaceta />
-<IconoMaceta tamano={44} conFondo />`,
+<IconoMaceta planta="helecho" />
+<IconoMaceta planta="tomate" tamano={44} conFondo />`,
     props: [
+      ['planta', NOMBRES_PLANTAS.map((n) => `"${n}"`).join(' · '), '"generica"'],
       ['tamano', 'número en píxeles', '40'],
       ['conFondo', 'true · false', 'false'],
     ],
-    caracteristicas: ['Con conFondo se dibuja sobre un cuadro color Andén.'],
-    limites: [`Tamaño entre ${L.IconoMaceta.tamano[0]} y ${L.IconoMaceta.tamano[1]} px.`],
+    caracteristicas: [
+      'Todas las plantas comparten la misma maceta; solo cambia lo que crece encima.',
+      'La genérica es la de ejemplo y la que se usa si no se dice qué planta es.',
+      'Con conFondo se dibuja sobre un cuadro color Andén.',
+    ],
+    limites: [
+      `Tamaño entre ${L.IconoMaceta.tamano[0]} y ${L.IconoMaceta.tamano[1]} px.`,
+      `Solo los nombres de la lista (${NOMBRES_PLANTAS.length}); un nombre desconocido dibuja la genérica y avisa en la consola.`,
+      'Una planta nueva se agrega con su dibujo en plantas.jsx; su nombre aparece solo en esta ficha.',
+    ],
   },
   {
     nombre: 'Chip',

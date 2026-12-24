@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre } from '../components/atomos'
 import { FICHAS } from './fichasAtomos'
+import { NOMBRES_PLANTAS } from '../components/atomos/plantas'
 import styles from './Vitrina.module.css'
 
 // Vitrina de átomos: una ficha por átomo con su muestra en vivo, cómo se importa,
@@ -42,7 +43,16 @@ export default function Vitrina() {
       </>
     ),
     IconoCentral: (<><IconoCentral /><IconoCentral tamano={60} /></>),
-    IconoMaceta: (<><IconoMaceta /><IconoMaceta tamano={44} conFondo /></>),
+    IconoMaceta: (
+      <>
+        {NOMBRES_PLANTAS.map((n) => (
+          <figure key={n} className={styles.planta}>
+            <IconoMaceta planta={n} tamano={44} conFondo />
+            <figcaption>{n}</figcaption>
+          </figure>
+        ))}
+      </>
+    ),
     Chip: (
       <>
         <Chip>{`${lectura.macetas} de 6`}</Chip>

@@ -54,3 +54,4 @@
 .puntos { margin: 0; padding-left: 18px; line-height: 1.5; }
 .puntos li { margin-bottom: 4px; }
 .limites li::marker { color: var(--moray-atencion); }
+.planta { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 12px ui-monospace, Consolas, monospace; color: var(--moray-gris); }
