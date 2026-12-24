@@ -7,6 +7,7 @@ const IMPORTAR = (n) => `import { ${n} } from '../components/atomos'`
 // Ficha de cada átomo: qué es, cómo se importa, cómo se usa, sus props, características y límites.
 export const FICHAS = [
   {
+    nivel: 'ÁTOMO',
     nombre: 'Boton',
     descripcion: 'Botón para cualquier acción: entrar, agregar un ambiente, agregar una central.',
     donde: 'Ingreso, inicio (Agregar ambiente, Agregar maceta) y lugares para agregar algo nuevo.',
@@ -31,6 +32,7 @@ export const FICHAS = [
     ],
   },
   {
+    nivel: 'ÁTOMO',
     nombre: 'Campo',
     descripcion: 'Caja para escribir un texto.',
     donde: 'Ingreso: correo y contraseña.',
@@ -50,6 +52,7 @@ export const FICHAS = [
     limites: [`Texto de ayuda (placeholder) de ${L.Campo.placeholder} letras como máximo.`],
   },
   {
+    nivel: 'ÁTOMO',
     nombre: 'Casilla',
     descripcion: 'Cuadro para marcar sí o no, con su texto al lado.',
     donde: 'Ingreso: Recordarme.',
@@ -64,6 +67,7 @@ export const FICHAS = [
     limites: [`Etiqueta de ${L.Casilla.etiqueta} letras como máximo.`],
   },
   {
+    nivel: 'ÁTOMO',
     nombre: 'PuntoEstado',
     descripcion: 'Punto de color que dice cómo está algo.',
     donde: 'Junto a cada central y en cada maceta.',
@@ -81,6 +85,7 @@ export const FICHAS = [
     limites: [`Tamaño entre ${L.PuntoEstado.tamano[0]} y ${L.PuntoEstado.tamano[1]} px; fuera de ese rango se ajusta solo.`],
   },
   {
+    nivel: 'ÁTOMO',
     nombre: 'IconoCentral',
     descripcion: 'El robotcito que representa a una central.',
     donde: 'Tarjeta de cada central y su detalle.',
@@ -92,6 +97,7 @@ export const FICHAS = [
     limites: [`Tamaño entre ${L.IconoCentral.tamano[0]} y ${L.IconoCentral.tamano[1]} px.`],
   },
   {
+    nivel: 'ÁTOMO',
     nombre: 'IconoMaceta',
     descripcion: 'Una planta en su maceta. Hay un dibujo por tipo de planta y se elige por su nombre.',
     donde: 'Dentro de la pastilla Maceta y en el detalle de cada planta.',
@@ -120,6 +126,7 @@ export const FICHAS = [
     ],
   },
   {
+    nivel: 'ÁTOMO',
     nombre: 'Chip',
     descripcion: 'Un dato corto dentro de una cápsula.',
     donde: 'Tarjeta de la central («1 de 6») y lecturas de cada maceta.',
@@ -145,6 +152,7 @@ export const FICHAS = [
     ],
   },
   {
+    nivel: 'ÁTOMO',
     nombre: 'EspacioLibre',
     descripcion: 'Lugar punteado donde todavía no hay maceta.',
     donde: 'Lugares vacíos de cada central, hasta completar seis.',

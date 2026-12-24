@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre } from '../components/atomos'
 import { FICHAS } from './fichasAtomos'
+import { FICHAS_MOLECULAS } from './fichasMoleculas'
+import { CampoConEtiqueta, EstadoConexion, Maceta, EncabezadoCentral, AvisoPaso } from '../components/moleculas'
 import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
 import styles from './Vitrina.module.css'
 
@@ -66,19 +68,56 @@ export default function Vitrina() {
       </>
     ),
     EspacioLibre: <div style={{ width: 110 }}><EspacioLibre /></div>,
+    CampoConEtiqueta: (
+      <div className={styles.columna}>
+        <CampoConEtiqueta etiqueta="Correo" type="email" placeholder="tucorreo@ejemplo.com" />
+        <CampoConEtiqueta etiqueta="Contraseña" type="password" error="La contraseña es muy corta" />
+      </div>
+    ),
+    EstadoConexion: (
+      <div className={styles.columna}>
+        <EstadoConexion minutos={1} />
+        <EstadoConexion minutos={25} />
+        <EstadoConexion minutos={180} />
+      </div>
+    ),
+    Maceta: (
+      <div className={styles.macetas}>
+        <Maceta nombre="Helecho" planta="helecho" />
+        <Maceta nombre="Tomatito" planta="tomate" estado="atencion" onClick={() => {}} />
+        <Maceta nombre="Cactus" planta="cactus" estado="problema" />
+      </div>
+    ),
+    EncabezadoCentral: (
+      <div className={styles.columna}>
+        <EncabezadoCentral nombre="Central 1" minutos={1} macetas={lectura.macetas} />
+        <EncabezadoCentral nombre="Central 2" minutos={75} macetas={6} />
+      </div>
+    ),
+    AvisoPaso: <AvisoPaso texto="agrega tus macetas a la Central 1. Le quedan 5 espacios." accion="Agregar maceta" />,
   }
 
   return (
     <main className={styles.pagina}>
       <header className={styles.cabecera}>
-        <h1 className={styles.titulo}>Átomos de Moray</h1>
+        <h1 className={styles.titulo}>Piezas de Moray</h1>
         <p className={styles.texto}>
-          Las piezas más pequeñas de la web. Cada ficha dice cómo se importa, cómo se usa,
-          qué props recibe y cuáles son sus límites.
+          Las piezas de la web de Moray, de las más pequeñas a las más grandes. Cada ficha dice
+          cómo se importa, cómo se usa, qué props recibe y cuáles son sus límites.
         </p>
       </header>
+      <nav className={styles.indice} aria-label="Niveles">
+        <a href="#atomos">Átomos ({FICHAS.length})</a>
+        <a href="#moleculas">Moléculas ({FICHAS_MOLECULAS.length})</a>
+      </nav>
+      <h2 id="atomos" className={styles.seccion}>Átomos</h2>
       <div className={styles.lista}>
         {FICHAS.map((f) => <Ficha key={f.nombre} ficha={f} muestra={muestras[f.nombre]} />)}
+      </div>
+      <h2 id="moleculas" className={styles.seccion}>Moléculas</h2>
+      <p className={styles.texto}>Cada molécula junta unos pocos átomos para cumplir una sola tarea.</p>
+      <div className={styles.lista}>
+        {FICHAS_MOLECULAS.map((f) => <Ficha key={f.nombre} ficha={f} muestra={muestras[f.nombre]} />)}
       </div>
     </main>
   )
@@ -88,10 +127,18 @@ function Ficha({ ficha, muestra }) {
   return (
     <article className={styles.ficha} id={ficha.nombre}>
       <div className={styles.encabezado}>
-        <span className={styles.nivel}>ÁTOMO</span>
+        <span className={styles.nivel}>{ficha.nivel}</span>
         <h2 className={styles.nombre}>{ficha.nombre}</h2>
       </div>
       <p className={styles.descripcion}>{ficha.descripcion} <span className={styles.donde}>Aparece en: {ficha.donde}</span></p>
+      {ficha.usa && (
+        <p className={styles.receta}>
+          <span className={styles.recetaTitulo}>Junta:</span>
+          {ficha.usa.map((u, i) => (
+            <span key={u} className={styles.recetaParte}>{i > 0 && <span className={styles.mas}>+</span>}<code>{u}</code></span>
+          ))}
+        </p>
+      )}
 
       <div className={styles.cuerpo}>
         <div className={styles.muestra}>{muestra}</div>

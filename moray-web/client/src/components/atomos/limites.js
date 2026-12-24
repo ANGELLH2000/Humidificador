@@ -8,7 +8,16 @@ export const LIMITES = {
   IconoMaceta: { tamano: [24, 96] },
   Chip: { texto: 12 },
   EspacioLibre: { texto: 10, alto: [48, 160] },
+  // moléculas
+  CampoConEtiqueta: { etiqueta: 30, error: 60 },
+  EstadoConexion: { enLinea: 5, sinDatos: 60 },   // minutos: hasta 5 en línea, hasta 60 sin datos recientes
+  Maceta: { nombre: 12 },
+  EncabezadoCentral: { nombre: 16 },
+  AvisoPaso: { texto: 90 },
 }
+
+// Una central atiende como máximo 6 macetas.
+export const MAX_MACETAS = 6
 
 // Umbrales de temperatura en °C para el Chip con temperatura: debajo de "baja" es frío,
 // encima de "alta" es calor y entre los dos es templado.

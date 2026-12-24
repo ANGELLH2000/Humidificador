@@ -1,0 +1,21 @@
+.maceta {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: var(--moray-radio);
+  background: var(--moray-anden);
+  border: none;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--moray-letra-texto);
+}
+.nombre { font-size: 12px; font-weight: 600; color: var(--moray-verde); white-space: nowrap; }
+.aviso { position: absolute; top: 8px; right: 8px; display: flex; }
+.boton { cursor: pointer; transition: transform 0.15s, box-shadow 0.2s; }
+.boton:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(27, 61, 38, 0.18); }
+.boton:focus-visible { outline: 3px solid var(--moray-dato); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .boton:hover { transform: none; } }

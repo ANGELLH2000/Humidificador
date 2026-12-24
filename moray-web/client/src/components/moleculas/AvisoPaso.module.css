@@ -1,0 +1,13 @@
+.aviso {
+  background: var(--moray-anden);
+  border-radius: var(--moray-radio-grande);
+  padding: 12px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.texto { margin: 0; font: 400 15px var(--moray-letra-texto); color: var(--moray-verde); flex: 1 1 240px; }
