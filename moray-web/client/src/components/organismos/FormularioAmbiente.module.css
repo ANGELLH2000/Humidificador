@@ -1,97 +1,16 @@
-.pasos {
-  display: grid;
-  gap: 24px;
-}
-
-.paso {
-  min-width: 0;
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  align-items: start;
-  gap: 16px;
-}
-
-.numero {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--moray-verde);
-  color: var(--moray-blanco);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-
 .detalle {
   min-width: 0;
   display: grid;
   gap: 8px;
 }
 
-.etiqueta,
-.tituloPaso {
+.etiqueta {
   margin: 3px 0 0;
   color: var(--moray-tinta);
   font-family: var(--moray-letra-titulo);
   font-size: 1rem;
   font-weight: 600;
   line-height: 1.4;
-}
-
-.ayuda {
-  margin: 0;
-  color: var(--moray-gris);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-.centralEncontrada {
-  min-width: 0;
-  min-height: 80px;
-  box-sizing: border-box;
-  margin-top: 16px;
-  padding: 12px 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  border-radius: 16px;
-  background: var(--moray-papel);
-}
-
-.iconoCentral {
-  width: 48px;
-  height: 48px;
-  flex: 0 0 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 14px;
-  background: var(--moray-verde);
-  color: var(--moray-brote);
-}
-
-.infoCentral {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-  color: var(--moray-gris);
-  font-size: 0.8125rem;
-}
-
-.infoCentral strong {
-  color: var(--moray-tinta);
-  font-size: 1rem;
-}
-
-.estado {
-  margin-left: auto;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: var(--moray-anden);
-  color: var(--moray-verde);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
 .acciones {
@@ -104,19 +23,6 @@
 }
 
 @media (max-width: 640px) {
-  .paso {
-    grid-template-columns: 30px minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .centralEncontrada {
-    flex-wrap: wrap;
-  }
-
-  .estado {
-    margin-left: 62px;
-  }
-
   .acciones {
     display: grid;
     grid-template-columns: 1fr;

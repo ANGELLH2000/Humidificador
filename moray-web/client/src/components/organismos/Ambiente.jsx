@@ -19,6 +19,7 @@ export default function Ambiente({ nombre, resumen, onAgregarCentral, children }
         </div>
         <span className={styles.resumen}>{texto}</span>
       </div>
+      {centrales === 0 && <p className={styles.vacio}>Conecta tu primera central.</p>}
       <div className={styles.centrales}>
         {children}
         {onAgregarCentral && (
