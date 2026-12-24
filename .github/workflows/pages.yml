@@ -33,6 +33,8 @@ jobs:
           cache-dependency-path: moray-web/client/package-lock.json
       - run: npm ci
       - run: npm run build -- --base=/Moray/
+        env:
+            VITE_API_URL: https://moray-abch.onrender.com
       - uses: actions/upload-pages-artifact@v3
         with:
           path: moray-web/client/dist
