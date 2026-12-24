@@ -33,10 +33,12 @@
 .historial { min-width: 0; }
 .ultimaMedicion, .sinMediciones { margin: 0 0 5px; color: var(--moray-gris); font-size: 12px; line-height: 1.4; }
 .sinMediciones { margin-bottom: 0; }
-.mediciones { margin: 0; padding: 0; list-style: none; color: var(--moray-tinta); font-size: 12px; line-height: 1.4; }
-.medicionesLimitadas { max-height: 4.8em; overflow-y: auto; scrollbar-width: thin; }
+.mediciones { margin: 0; padding: 0; list-style: none; color: var(--moray-gris); font-size: 12px; line-height: 1.4; }
+.medicionesLimitadas { max-height: 4.8em; overflow-y: auto; scrollbar-width: none; }
+.medicionesLimitadas::-webkit-scrollbar { display: none; }
 .medicionesConMas { -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, transparent 100%); }
 .mediciones li { position: relative; overflow: hidden; padding-left: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.mediciones li:first-child { color: var(--moray-tinta); }
 .mediciones li::before { content: ''; position: absolute; left: 0; top: 0.55em; width: 5px; height: 5px; border-radius: 50%; background: var(--moray-borde); }
 .notas { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; color: var(--moray-tinta); font-size: 14px; line-height: 1.45; }
 .notas li { position: relative; padding-left: 14px; }

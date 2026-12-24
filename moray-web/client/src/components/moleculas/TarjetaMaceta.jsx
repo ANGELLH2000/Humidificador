@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { IconoMaceta } from '../atomos'
+import { Boton, IconoMaceta } from '../atomos'
 import { adicionalesDe, valoresDe } from './sensores'
 import styles from './TarjetaMaceta.module.css'
 
@@ -100,6 +100,11 @@ export default function TarjetaMaceta({ maceta, onAbrir }) {
           <p className={styles.sinMediciones}>Sin mediciones todavía</p>
         )}
       </section>
+      {onAbrir && (
+        <div>
+          <Boton variante="secundario" anchoCompleto>Ver datos y gráficas</Boton>
+        </div>
+      )}
       <ul className={styles.notas}>
         {notas.slice(0, 4).map((nota, indice) => (
           <li key={`${indice}-${nota}`} className={indice === 3 ? styles.desvanecida : undefined}>{nota}</li>
