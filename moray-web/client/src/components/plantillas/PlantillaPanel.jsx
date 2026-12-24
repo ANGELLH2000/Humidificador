@@ -10,13 +10,15 @@ export default function PlantillaPanel({ menuActivo = 'ambientes', menuOpciones,
     <div className={styles.panel} style={{ minHeight: alto }}>
       <MenuLateral activo={menuActivo} opciones={menuOpciones} onElegir={onMenu} />
       <main className={styles.contenido}>
-        <header className={styles.encabezado}>
-          <div className={styles.textos}>
-            {subtitulo && <p className={styles.subtitulo}>{subtitulo}</p>}
-            <h1 className={styles.titulo}>{titulo}</h1>
-          </div>
-          {accion}
-        </header>
+        {(titulo || subtitulo || accion) && (
+          <header className={styles.encabezado}>
+            <div className={styles.textos}>
+              {subtitulo && <p className={styles.subtitulo}>{subtitulo}</p>}
+              <h1 className={styles.titulo}>{titulo}</h1>
+            </div>
+            {accion}
+          </header>
+        )}
         <div className={styles.grilla}>{children}</div>
       </main>
     </div>

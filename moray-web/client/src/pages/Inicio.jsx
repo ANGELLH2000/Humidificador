@@ -1,17 +1,32 @@
+import { useState } from 'react'
 import { Boton, IconoMaceta } from '../components/atomos'
 import { AvisoPaso } from '../components/moleculas'
-import { Ambiente, TarjetaCentral } from '../components/organismos'
+import {
+  Ambiente,
+  FormularioAmbiente,
+  FormularioCentral,
+  FormularioMaceta,
+  TarjetaCentral,
+} from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
+import DetalleCentral from './DetalleCentral'
 import styles from './Inicio.module.css'
 
 const AMBIENTES = [
   {
-    nombre: 'Mi cuarto',
+    nombre: 'Piso 1',
     centrales: [
       {
         nombre: 'Central 1',
         minutos: 1,
-        macetas: [{ nombre: 'Helecho', planta: 'helecho', estado: 'bien' }],
+        macetas: [
+          { nombre: 'Monstera', planta: 'monstera', estado: 'atencion', conectado: 'Sensores de suelo y aire', suelo: '21 %', aire: '55 %', agua: '—', nota: 'La tierra está seca: toca regar hoy.' },
+          { nombre: 'Orquídea', planta: 'orquidea', estado: 'atencion', conectado: 'Humidificador y sensores', suelo: '39 %', aire: '64 %', agua: '12 %', nota: 'Al depósito le queda poca agua.' },
+          { nombre: 'Helecho', planta: 'helecho', estado: 'bien', conectado: 'Humidificador y sensores', suelo: '48 %', aire: '71 %', agua: '62 %', nota: 'Niebla 10 min cada hora.' },
+          { nombre: 'Albahaca', planta: 'generica', estado: 'bien', conectado: 'Sensores y luz', suelo: '44 %', aire: '58 %', agua: '—', nota: 'Recibió 6 h de luz hoy.' },
+          { nombre: 'Cactus', planta: 'cactus', estado: 'bien', conectado: 'Sensor de suelo', suelo: '12 %', aire: '—', agua: '—', nota: 'Seco, como le gusta.' },
+          { nombre: 'Peperomia', planta: 'generica', estado: 'bien', conectado: 'Sensor de suelo', suelo: '41 %', aire: '—', agua: '—', nota: 'Sin novedades.' },
+        ],
       },
     ],
   },
@@ -23,23 +38,30 @@ const MENU_CON_SALIR = [
   { id: 'salir', texto: 'Salir' },
 ]
 
-export default function Inicio({
-  ambientes = AMBIENTES,
-  alto,
-  usuario,
-  onSalir,
-  onAgregarAmbiente,
-  onAgregarMaceta,
-  onAgregarCentral = () => {},
-  onEntrar = () => {},
-}) {
+export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }) {
+  const [ventana, setVentana] = useState(null)
+  const [centralAbierta, setCentralAbierta] = useState(null)
   const primeraCentral = ambientes[0]?.centrales?.[0]
   const espaciosLibres = primeraCentral
     ? Math.max(0, 6 - primeraCentral.macetas.length)
     : 0
 
   function elegirMenu(id) {
+    if (id === 'ambientes') setCentralAbierta(null)
     if (id === 'salir') onSalir?.()
+  }
+
+  if (centralAbierta) {
+    return (
+      <DetalleCentral
+        ambiente={centralAbierta.ambiente}
+        central={centralAbierta.central}
+        menuOpciones={MENU_CON_SALIR}
+        onMenu={elegirMenu}
+        alto={alto}
+        onVolver={() => setCentralAbierta(null)}
+      />
+    )
   }
 
   const subtitulo = ambientes.length
@@ -49,111 +71,121 @@ export default function Inicio({
     : 'Bienvenido a Moray'
 
   return (
-    <PlantillaPanel
-      menuActivo="ambientes"
-      menuOpciones={MENU_CON_SALIR}
-      onMenu={elegirMenu}
-      subtitulo={subtitulo}
-      titulo="Tus ambientes"
-      alto={alto}
-      accion={
-        ambientes.length > 0 ? (
-          <Boton onClick={onAgregarAmbiente}>+ Agregar ambiente</Boton>
-        ) : undefined
-      }
-    >
-      {ambientes.length === 0 ? (
-        <section className={`${styles.filaCompleta} ${styles.bienvenida}`}>
-          <div className={styles.iconoPlanta}>
-            <IconoMaceta planta="generica" tamano={48} animado={false} />
-          </div>
-
-          <h2 className={styles.tituloBienvenida}>
-            Todavía no tienes ningún ambiente
-          </h2>
-
-          <p className={styles.descripcion}>
-            Un ambiente es un lugar de tu casa, como tu cuarto o la sala. Ahí
-            conectas una central y ella cuida hasta 6 macetas.
-          </p>
-
-          <div className={styles.pasos}>
-            <div className={styles.paso}>
-              <span className={styles.numero}>1</span>
-              <p>
-                <strong>Crea un ambiente</strong>
-                <span>Ponle el nombre del lugar.</span>
-              </p>
+    <>
+      <PlantillaPanel
+        menuActivo="ambientes"
+        menuOpciones={MENU_CON_SALIR}
+        onMenu={elegirMenu}
+        subtitulo={subtitulo}
+        titulo="Tus ambientes"
+        alto={alto}
+        accion={
+          ambientes.length > 0 ? (
+            <Boton onClick={() => setVentana('ambiente')}>+ Agregar ambiente</Boton>
+          ) : undefined
+        }
+      >
+        {ambientes.length === 0 ? (
+          <section className={`${styles.filaCompleta} ${styles.bienvenida}`}>
+            <div className={styles.iconoPlanta}>
+              <IconoMaceta planta="generica" tamano={48} animado={false} />
             </div>
 
-            <div className={styles.paso}>
-              <span className={styles.numero}>2</span>
-              <p>
-                <strong>Conecta tu central</strong>
-                <span>Enchúfala y presiona su botón.</span>
-              </p>
-            </div>
+            <h2 className={styles.tituloBienvenida}>
+              Todavía no tienes ningún ambiente
+            </h2>
 
-            <div className={styles.paso}>
-              <span className={styles.numero}>3</span>
-              <p>
-                <strong>Agrega tus macetas</strong>
-                <span>Hasta 6 por central.</span>
-              </p>
-            </div>
-          </div>
+            <p className={styles.descripcion}>
+              Un ambiente es un lugar de tu casa, como tu cuarto o la sala. Ahí
+              conectas una central y ella cuida hasta 6 macetas.
+            </p>
 
-          <div className={styles.botonCrear}>
-            <Boton onClick={onAgregarAmbiente}>+ Crear ambiente</Boton>
-          </div>
-        </section>
-      ) : (
-        <>
-          {primeraCentral && espaciosLibres > 0 && (
-            <div className={styles.filaCompleta}>
-              <AvisoPaso
-                texto={`agrega tus macetas a la ${primeraCentral.nombre}. Le quedan ${espaciosLibres} espacios.`}
-                accion="Agregar maceta"
-                onClick={onAgregarMaceta}
-              />
-            </div>
-          )}
-
-          {ambientes.map((ambiente) => {
-            const centrales = ambiente.centrales ?? []
-            const totalMacetas = centrales.reduce(
-              (total, central) => total + (central.macetas?.length ?? 0),
-              0,
-            )
-            const cantidadCentrales = centrales.length
-            const resumen = `${cantidadCentrales} ${
-              cantidadCentrales === 1 ? 'central' : 'centrales'
-            } · ${totalMacetas} ${
-              totalMacetas === 1 ? 'maceta' : 'macetas'
-            }`
-
-            return (
-              <div className={styles.filaCompleta} key={ambiente.nombre}>
-                <Ambiente
-                  nombre={ambiente.nombre}
-                  resumen={resumen}
-                  onAgregarCentral={onAgregarCentral}
-                >
-                  {centrales.map((central) => (
-                    <TarjetaCentral
-                      key={central.nombre}
-                      nombre={central.nombre}
-                      minutos={central.minutos}
-                      macetas={central.macetas}
-                      onEntrar={onEntrar}
-                    />
-                  ))}
-                </Ambiente>
+            <div className={styles.pasos}>
+              <div className={styles.paso}>
+                <span className={styles.numero}>1</span>
+                <p>
+                  <strong>Crea un ambiente</strong>
+                  <span>Ponle el nombre del lugar.</span>
+                </p>
               </div>
-            )
-          })}
-        </>
+
+              <div className={styles.paso}>
+                <span className={styles.numero}>2</span>
+                <p>
+                  <strong>Conecta tu central</strong>
+                  <span>Enchúfala y presiona su botón.</span>
+                </p>
+              </div>
+
+              <div className={styles.paso}>
+                <span className={styles.numero}>3</span>
+                <p>
+                  <strong>Agrega tus macetas</strong>
+                  <span>Hasta 6 por central.</span>
+                </p>
+              </div>
+            </div>
+
+            <div className={styles.botonCrear}>
+              <Boton onClick={() => setVentana('ambiente')}>+ Crear ambiente</Boton>
+            </div>
+          </section>
+        ) : (
+          <>
+            {primeraCentral && espaciosLibres > 0 && (
+              <div className={styles.filaCompleta}>
+                <AvisoPaso
+                  texto={`agrega tus macetas a la ${primeraCentral.nombre}. Le quedan ${espaciosLibres} espacios.`}
+                  accion="Agregar maceta"
+                  onClick={() => setVentana('maceta')}
+                />
+              </div>
+            )}
+
+            {ambientes.map((ambiente) => {
+              const centrales = ambiente.centrales ?? []
+              const totalMacetas = centrales.reduce(
+                (total, central) => total + (central.macetas?.length ?? 0),
+                0,
+              )
+              const cantidadCentrales = centrales.length
+              const resumen = `${cantidadCentrales} ${
+                cantidadCentrales === 1 ? 'central' : 'centrales'
+              } · ${totalMacetas} ${totalMacetas === 1 ? 'maceta' : 'macetas'}`
+
+              return (
+                <div className={styles.filaCompleta} key={ambiente.nombre}>
+                  <Ambiente
+                    nombre={ambiente.nombre}
+                    resumen={resumen}
+                    onAgregarCentral={() => setVentana('central')}
+                  >
+                    {centrales.map((central) => (
+                      <TarjetaCentral
+                        key={central.nombre}
+                        nombre={central.nombre}
+                        minutos={central.minutos}
+                        macetas={central.macetas}
+                        onEntrar={() => setCentralAbierta({ ambiente: ambiente.nombre, central })}
+                      />
+                    ))}
+                  </Ambiente>
+                </div>
+              )
+            })}
+          </>
+        )}
+      </PlantillaPanel>
+
+      {ventana === 'ambiente' && <FormularioAmbiente onClose={() => setVentana(null)} />}
+      {ventana === 'central' && (
+        <FormularioCentral
+          ambientes={ambientes}
+          onClose={() => setVentana(null)}
+          onAgregarAmbiente={() => setVentana('ambiente')}
+        />
       )}
-    </PlantillaPanel>
+      {ventana === 'maceta' && <FormularioMaceta onClose={() => setVentana(null)} />}
+    </>
   )
 }

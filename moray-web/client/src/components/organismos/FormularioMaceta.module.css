@@ -1,0 +1,108 @@
+.formulario {
+  display: grid;
+  gap: 22px;
+}
+
+.campo {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.etiqueta {
+  margin: 0;
+  color: var(--moray-tinta);
+  font-family: var(--moray-letra-titulo);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ayuda {
+  color: var(--moray-gris);
+  font-size: 0.8125rem;
+}
+
+.selector {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.selector legend {
+  margin-bottom: 12px;
+  padding: 0;
+}
+
+.plantas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.planta {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.planta input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.tarjetaPlanta {
+  min-height: 96px;
+  box-sizing: border-box;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--moray-borde);
+  border-radius: 14px;
+  background: var(--moray-blanco);
+  color: var(--moray-tinta);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.planta input:checked + .tarjetaPlanta {
+  border: 2px solid var(--moray-verde);
+  background: var(--moray-anden);
+  font-weight: 600;
+}
+
+.planta:focus-within .tarjetaPlanta {
+  outline: 2px solid var(--moray-verde);
+  outline-offset: 2px;
+}
+
+.acciones {
+  margin-top: 24px;
+  padding-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--moray-linea);
+}
+
+@media (max-width: 640px) {
+  .plantas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .acciones {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .acciones > div,
+  .acciones button {
+    width: 100%;
+  }
+}
