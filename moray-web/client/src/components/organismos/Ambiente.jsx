@@ -14,7 +14,7 @@ export default function Ambiente({ nombre, resumen, onAgregarCentral, children }
     <section className={styles.ambiente} aria-label={`Ambiente ${nombre}`}>
       <div className={styles.cabecera}>
         <div className={styles.titulo}>
-          <span className={styles.rotulo}>AMBIENTE</span>
+          <span className={styles.rotulo}>AMBIENTE:</span>
           <h2 className={styles.nombre}>{nombreCorto}</h2>
         </div>
         <span className={styles.resumen}>{texto}</span>

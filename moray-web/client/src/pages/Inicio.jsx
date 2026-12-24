@@ -210,8 +210,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
               <div className={styles.filaCompleta}>
                 <AvisoPaso
                   texto={`agrega tus macetas a la ${primeraCentral.nombre}. Le quedan ${espaciosLibres} espacios.`}
-                  accion="Agregar maceta"
-                  onClick={() => setVentana('maceta')}
+                  
                 />
               </div>
             )}
