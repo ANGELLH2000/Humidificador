@@ -1,0 +1,2 @@
+/* El aviso y el formulario, uno encima del otro y con el mismo ancho. */
+.columna { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; }

@@ -5,10 +5,10 @@ import styles from './PlantillaPanel.module.css'
 // Lugares: el organismo MenuLateral a un lado y, al otro, un encabezado (subtitulo, titulo, accion)
 // y la zona de contenido, una grilla donde cada Ambiente ocupa una fila completa.
 // La plantilla no tiene datos: solo dice dónde va cada cosa.
-export default function PlantillaPanel({ menuActivo = 'ambientes', onMenu, subtitulo, titulo, accion, children, alto = '100vh' }) {
+export default function PlantillaPanel({ menuActivo = 'ambientes', menuOpciones, onMenu, subtitulo, titulo, accion, children, alto = '100vh' }) {
   return (
     <div className={styles.panel} style={{ minHeight: alto }}>
-      <MenuLateral activo={menuActivo} onElegir={onMenu} />
+      <MenuLateral activo={menuActivo} opciones={menuOpciones} onElegir={onMenu} />
       <main className={styles.contenido}>
         <header className={styles.encabezado}>
           <div className={styles.textos}>

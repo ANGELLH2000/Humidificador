@@ -1,0 +1,36 @@
+// Conexión con el servidor de Moray (moray-web/server).
+// La dirección se da en VITE_API_URL (archivo .env del cliente). Al programar en la computadora,
+// si no se da, se usa http://localhost:3000. En la web publicada sin VITE_API_URL no hay servidor:
+// API_URL queda vacío y las pantallas lo avisan en vez de romperse.
+const ENV = import.meta.env.VITE_API_URL
+export const API_URL = (ENV ?? (import.meta.env.DEV ? 'http://localhost:3000' : '')).replace(/\/$/, '')
+export const HAY_SERVIDOR = API_URL !== ''
+
+const SIN_CONEXION = 'No hay conexión con el servidor de Moray.'
+
+// Hace una petición y devuelve siempre { ok, ... }: nunca lanza un error a la pantalla.
+async function pedir(ruta, { metodo = 'GET', datos, token } = {}) {
+  if (!HAY_SERVIDOR) return { ok: false, sinServidor: true, mensaje: 'La web no está conectada a un servidor.' }
+  try {
+    const respuesta = await fetch(`${API_URL}${ruta}`, {
+      method: metodo,
+      headers: {
+        ...(datos ? { 'Content-Type': 'application/json' } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: datos ? JSON.stringify(datos) : undefined,
+    })
+    const json = await respuesta.json().catch(() => ({}))
+    return { ok: respuesta.ok && json.ok !== false, ...json }
+  } catch {
+    return { ok: false, sinConexion: true, mensaje: SIN_CONEXION }
+  }
+}
+
+export const ingresar = ({ correo, contrasena }) =>
+  pedir('/api/auth/ingreso', { metodo: 'POST', datos: { correo, contrasena } })
+
+export const registrar = ({ nombre, correo, contrasena }) =>
+  pedir('/api/auth/registro', { metodo: 'POST', datos: { nombre, correo, contrasena } })
+
+export const quienSoy = (token) => pedir('/api/auth/yo', { token })

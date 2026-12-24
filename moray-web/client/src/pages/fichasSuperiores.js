@@ -27,6 +27,32 @@ export const FICHAS_ORGANISMOS = [
     limites: ['Los campos siguen los límites de CampoConEtiqueta y los botones los de Boton.'],
   },
   {
+    nombre: 'FormularioRegistro',
+    nivel: 'ORGANISMO',
+    usa: ['CampoConEtiqueta ×3', 'Boton'],
+    descripcion: 'El formulario para crear una cuenta: nombre, correo y contraseña.',
+    donde: 'Página de registro.',
+    importar: "import { FormularioRegistro } from '../components/organismos'",
+    usar: `<FormularioRegistro
+  onRegistrar={({ nombre, correo, contrasena }) => crearCuenta(nombre, correo, contrasena)}
+  onIrIngreso={volverAEntrar}
+  error={mensajeDeError} />`,
+    props: [
+      ['onRegistrar', 'función; recibe { nombre, correo, contrasena }', '—'],
+      ['onIrIngreso', 'función del enlace «Entrar»', '—'],
+      ['error', 'texto de error bajo la contraseña', '—'],
+      ['cargando', 'true · false: el botón dice «Creando…»', 'false'],
+    ],
+    caracteristicas: [
+      'Usa los mismos estilos que FormularioIngreso: las dos pantallas se ven iguales.',
+      'El navegador no deja enviarlo con un campo vacío o un correo mal escrito.',
+    ],
+    limites: [
+      `Nombre de ${L.FormularioRegistro.nombre} letras como máximo.`,
+      `Contraseña de al menos ${L.FormularioRegistro.contrasenaMinima} letras, lo mismo que pide el servidor.`,
+    ],
+  },
+  {
     nombre: 'MenuLateral',
     nivel: 'ORGANISMO',
     usa: ['marca Moray', 'lista de opciones'],
@@ -117,7 +143,7 @@ export const FICHAS_PLANTILLAS = [
     nivel: 'PLANTILLA',
     usa: ['mitad de la marca', 'lugar del formulario'],
     descripcion: 'La pantalla partida en dos: la marca a un lado y el formulario al otro.',
-    donde: 'Ingreso (y más adelante crear cuenta).',
+    donde: 'Ingreso y registro (crear cuenta).',
     importar: "import { PlantillaIngreso } from '../components/plantillas'",
     usar: `<PlantillaIngreso>
   <FormularioIngreso onEntrar={entrar} />
@@ -147,13 +173,37 @@ export const FICHAS_PAGINAS = [
   {
     nombre: 'Ingreso',
     nivel: 'PÁGINA',
-    usa: ['PlantillaIngreso', 'FormularioIngreso'],
-    descripcion: 'La pantalla para entrar a Moray.',
-    donde: 'La primera pantalla de la web.',
+    usa: ['PlantillaIngreso', 'AvisoPaso', 'FormularioIngreso'],
+    descripcion: 'La pantalla para entrar a Moray. Es la primera página de la web.',
+    donde: 'La raíz de la web: angellh2000.github.io/Moray/',
     importar: "import Ingreso from './pages/Ingreso'",
-    usar: `<Ingreso onEntrar={entrar} />`,
-    props: [['onEntrar', 'función; pasa al FormularioIngreso', '—']],
-    caracteristicas: ['Más adelante se conectará con las rutas del servidor (/api/auth/ingreso).'],
-    limites: ['Los mismos del FormularioIngreso.'],
+    usar: `<Ingreso onEntrar={entrar} onCrearCuenta={irARegistro}
+  error={mensajeDeError}
+  aviso={{ titulo: 'Pronto:', texto: 'entrar con Google llega después.' }} />`,
+    props: [
+      ['onEntrar, onGoogle, onOlvido, onCrearCuenta', 'pasan al FormularioIngreso', '—'],
+      ['error, cargando', 'pasan al FormularioIngreso', '—'],
+      ['aviso', '{ titulo, texto, accion, onClick }: un AvisoPaso encima del formulario', '—'],
+    ],
+    caracteristicas: [
+      'En la web principal se conecta con el servidor de Moray (/api/auth/ingreso) y guarda la sesión.',
+      'Sin servidor muestra un aviso de vista de muestra en vez de fallar.',
+    ],
+    limites: ['Los mismos del FormularioIngreso; el texto del aviso sigue el límite de AvisoPaso.'],
+  },
+  {
+    nombre: 'Registro',
+    nivel: 'PÁGINA',
+    usa: ['PlantillaIngreso', 'AvisoPaso', 'FormularioRegistro'],
+    descripcion: 'La pantalla para crear una cuenta en Moray.',
+    donde: 'Desde «Crear cuenta» en el ingreso, o con la dirección …/Moray/#registro.',
+    importar: "import Registro from './pages/Registro'",
+    usar: `<Registro onRegistrar={crearCuenta} onIrIngreso={irAIngreso} error={mensajeDeError} />`,
+    props: [
+      ['onRegistrar, onIrIngreso, error, cargando', 'pasan al FormularioRegistro', '—'],
+      ['aviso', 'igual que en Ingreso', '—'],
+    ],
+    caracteristicas: ['En la web principal llama a /api/auth/registro y entra solo al inicio con la cuenta nueva.'],
+    limites: ['Los mismos del FormularioRegistro.'],
   },
 ]

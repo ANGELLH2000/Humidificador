@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Boton, Campo, Casilla, PuntoEstado, IconoCentral, IconoMaceta, Chip, EspacioLibre, LogoMoray } from '../components/atomos'
 import { NOMBRES_PLANTAS, PLANTAS } from '../components/atomos/plantas'
 import { CampoConEtiqueta, EstadoConexion, Maceta, EncabezadoCentral, AvisoPaso } from '../components/moleculas'
-import { FormularioIngreso, MenuLateral, TarjetaCentral, Ambiente } from '../components/organismos'
+import { FormularioIngreso, FormularioRegistro, MenuLateral, TarjetaCentral, Ambiente } from '../components/organismos'
 import { PlantillaPanel, PlantillaIngreso } from '../components/plantillas'
 import Inicio from './Inicio'
 import Ingreso from './Ingreso'
+import Registro from './Registro'
 import { FICHAS } from './fichasAtomos'
 import { FICHAS_MOLECULAS } from './fichasMoleculas'
 import { FICHAS_ORGANISMOS, FICHAS_PLANTILLAS, FICHAS_PAGINAS } from './fichasSuperiores'
@@ -139,6 +140,7 @@ export default function Vitrina() {
     ),
     AvisoPaso: <AvisoPaso texto="agrega tus macetas a la Central 1. Le quedan 5 espacios." accion="Agregar maceta" />,
     FormularioIngreso: <FormularioIngreso error={null} />,
+    FormularioRegistro: <FormularioRegistro />,
     MenuLateral: <div className={styles.menu}><MenuLateral activo="ambientes" /></div>,
     TarjetaCentral: (
       <div className={styles.ancho}><TarjetaCentral nombre="Central 1" minutos={1} macetas={MACETAS_EJEMPLO} onEntrar={() => {}} /></div>
@@ -167,6 +169,7 @@ export default function Vitrina() {
     ),
     Inicio: <div className={styles.marco}><Inicio alto="640px" /></div>,
     Ingreso: <div className={styles.marco}><Ingreso alto="640px" /></div>,
+    Registro: <div className={styles.marco}><Registro alto="640px" /></div>,
   }
 
   const actual = PESTANAS.find((p) => p.id === pestana)
