@@ -31,6 +31,7 @@ export default function IconoMaceta({ planta = 'generica', tamano = 40, conFondo
       <svg aria-hidden="true" width={tamano} height={tamano} viewBox="0 0 40 40" fill="none" overflow="visible">
         <g className={styles.planta}>{elegida.dibujo}</g>
         <g className={styles.maceta}>{MACETA}</g>
+        {elegida.frente && <g className={styles.planta}>{elegida.frente}</g>}
       </svg>
     </span>
   )

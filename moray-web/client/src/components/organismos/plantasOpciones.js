@@ -9,6 +9,8 @@ export const PLANTAS = [
   { nombre: 'Monstera', planta: 'monstera' },
   { nombre: 'Orquídea', planta: 'orquidea' },
   { nombre: 'Poto', planta: 'poto' },
+  { nombre: 'Sedum', planta: 'sedum' },
   { nombre: 'Suculenta', planta: 'suculenta' },
+  { nombre: 'Syngonium', planta: 'syngonium' },
   { nombre: 'Tomate', planta: 'tomate' },
 ]
