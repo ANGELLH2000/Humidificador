@@ -4,9 +4,9 @@ import { CampoConEtiqueta } from '../moleculas'
 import styles from './FormularioIngreso.module.css'
 
 // Organismo FormularioIngreso = 2 moléculas CampoConEtiqueta (correo y contraseña) + átomo Casilla
-// + átomo Boton (Entrar) + enlaces para recuperar la contraseña y crear cuenta.
+// + átomo Boton (Entrar) + enlace para crear cuenta.
 // onEntrar recibe { correo, contrasena, recordar }. error muestra un mensaje debajo de la contraseña.
-export default function FormularioIngreso({ onEntrar, onOlvido, onCrearCuenta, error, cargando = false }) {
+export default function FormularioIngreso({ onEntrar, onCrearCuenta, error, cargando = false }) {
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [recordar, setRecordar] = useState(true)
@@ -28,7 +28,6 @@ export default function FormularioIngreso({ onEntrar, onOlvido, onCrearCuenta, e
         placeholder="••••••••" value={contrasena} onChange={(e) => setContrasena(e.target.value)} error={error} />
       <div className={styles.fila}>
         <Casilla etiqueta="Recordarme" checked={recordar} onChange={(e) => setRecordar(e.target.checked)} />
-        <button type="button" className={styles.enlace} onClick={onOlvido}>¿Olvidaste tu contraseña?</button>
       </div>
       <Boton type="submit" anchoCompleto disabled={cargando}>{cargando ? 'Entrando…' : 'Entrar'}</Boton>
       <p className={styles.pie}>

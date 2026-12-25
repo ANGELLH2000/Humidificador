@@ -14,7 +14,6 @@ const AVISO_SIN_SERVIDOR = {
   titulo: 'Vista de muestra:',
   texto: 'esta web aún no está conectada al servidor de Moray, así que no se puede entrar.',
 }
-const PRONTO_OLVIDO = { titulo: 'Pronto:', texto: 'recuperar la contraseña llega en una siguiente etapa.' }
 
 const pantallaDeLaDireccion = () => (window.location.hash === '#registro' ? 'registro' : 'ingreso')
 
@@ -112,7 +111,6 @@ export default function App() {
   return (
     <Ingreso aviso={avisoActual} error={error} cargando={cargando}
       onEntrar={HAY_SERVIDOR ? entrar : () => setError('No hay conexión con el servidor de Moray.')}
-      onOlvido={() => setAviso(PRONTO_OLVIDO)}
       onCrearCuenta={() => irA('registro')} />
   )
 }

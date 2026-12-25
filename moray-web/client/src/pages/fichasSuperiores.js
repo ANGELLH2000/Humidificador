@@ -15,7 +15,7 @@ export const FICHAS_ORGANISMOS = [
   error={mensajeDeError} />`,
     props: [
       ['onEntrar', 'función; recibe { correo, contrasena, recordar }', '—'],
-      ['onOlvido, onCrearCuenta', 'funciones de los otros botones', '—'],
+      ['onCrearCuenta', 'función del enlace «Crear cuenta»', '—'],
       ['error', 'texto de error bajo la contraseña', '—'],
       ['cargando', 'true · false: el botón dice «Entrando…»', 'false'],
     ],
@@ -178,9 +178,9 @@ export const FICHAS_PAGINAS = [
     importar: "import Ingreso from './pages/Ingreso'",
     usar: `<Ingreso onEntrar={entrar} onCrearCuenta={irARegistro}
   error={mensajeDeError}
-  aviso={{ titulo: 'Pronto:', texto: 'recuperar la contraseña llega después.' }} />`,
+  aviso={{ titulo: 'Pronto:', texto: 'no hay conexión con el servidor.' }} />`,
     props: [
-      ['onEntrar, onOlvido, onCrearCuenta', 'pasan al FormularioIngreso', '—'],
+      ['onEntrar, onCrearCuenta', 'pasan al FormularioIngreso', '—'],
       ['error, cargando', 'pasan al FormularioIngreso', '—'],
       ['aviso', '{ titulo, texto, accion, onClick }: un AvisoPaso encima del formulario', '—'],
     ],
