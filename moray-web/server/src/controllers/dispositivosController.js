@@ -5,6 +5,8 @@ import { SENSORES, reglasParaCentral } from '../cuidados.js'
 
 const VIGENCIA = 10 * 60 * 1000
 const MAX_FALLOS = 10
+const CAPACIDAD_POR_DEFECTO = 6
+const CAPACIDAD_MAXIMA = 48
 const fallos = new Map()
 
 export const resumir = (clave) => createHash('sha256').update(clave).digest('hex')
@@ -23,14 +25,19 @@ export async function generarCodigo(req, res) {
   res.status(201).json({ ok: true, codigo, expira })
 }
 
+const esCapacidad = (valor) => Number.isInteger(valor) && valor >= 1 && valor <= CAPACIDAD_MAXIMA
+
+const esMaceta = (nombre, planta) => typeof nombre === 'string' && nombre.trim().length >= 1 && nombre.trim().length <= 12 &&
+  typeof planta === 'string' && planta.length <= 20
+
 function datosDeCentral(cuerpo) {
   const nombre = typeof cuerpo?.nombre === 'string' ? cuerpo.nombre.trim() : ''
   const macetas = Array.isArray(cuerpo?.macetas) ? cuerpo.macetas : []
-  const validas = macetas.length >= 1 && macetas.length <= 6 && macetas.every((maceta) =>
-    typeof maceta?.nombre === 'string' && maceta.nombre.trim().length >= 1 && maceta.nombre.trim().length <= 12 &&
-    typeof maceta.planta === 'string' && maceta.planta.length <= 20)
+  const capacidad = cuerpo?.capacidad ?? CAPACIDAD_POR_DEFECTO
+  const validas = esCapacidad(capacidad) && macetas.length >= 1 && macetas.length <= capacidad &&
+    macetas.every((maceta) => esMaceta(maceta?.nombre, maceta?.planta))
   if (nombre.length < 1 || nombre.length > 16 || !validas) return null
-  return { nombre, macetas: macetas.map((maceta) => ({ nombre: maceta.nombre.trim(), planta: maceta.planta })) }
+  return { nombre, capacidad, macetas: macetas.map((maceta) => ({ nombre: maceta.nombre.trim(), planta: maceta.planta })) }
 }
 
 export async function emparejar(req, res) {
@@ -90,16 +97,30 @@ export async function anunciar(req, res) {
 
   const propias = Array.isArray(central.macetas) ? central.macetas.map((maceta) => ({ ...maceta })) : []
   const cambios = {}
+  const capacidad = esCapacidad(req.body.capacidad) ? req.body.capacidad : central.capacidad ?? CAPACIDAD_POR_DEFECTO
+  const nuevas = []
   for (const anuncio of macetas) {
     const indice = propias.findIndex((maceta) => (maceta.enEquipo ?? maceta.nombre) === anuncio?.maceta)
-    if (indice < 0) continue
-    const sensores = Array.isArray(anuncio.sensores) ? SENSORES.filter((sensor) => anuncio.sensores.includes(sensor)) : []
-    const actuadores = listaDeActuadores(anuncio.actuadores)
+    const sensores = Array.isArray(anuncio?.sensores) ? SENSORES.filter((sensor) => anuncio.sensores.includes(sensor)) : []
+    const actuadores = listaDeActuadores(anuncio?.actuadores)
+    if (indice < 0) {
+      const planta = anuncio?.planta ?? 'generica'
+      if (propias.length >= capacidad || !esMaceta(anuncio?.maceta, planta)) continue
+      const nombre = anuncio.maceta.trim()
+      if (nombre !== anuncio.maceta || propias.some((maceta) => maceta.nombre === nombre)) continue
+      const nueva = { nombre, planta, sensores, actuadores }
+      propias.push(nueva)
+      nuevas.push(nueva)
+      continue
+    }
     propias[indice].sensores = sensores
     propias[indice].actuadores = actuadores
     cambios[`macetas.${indice}.sensores`] = sensores
     cambios[`macetas.${indice}.actuadores`] = actuadores
   }
-  await centrales.updateOne({ _id: central._id }, { $set: { ...cambios, ultimaConexion: new Date() } })
+  await centrales.updateOne({ _id: central._id }, { $set: { ...cambios, capacidad, ultimaConexion: new Date() } })
+  if (nuevas.length) {
+    await centrales.updateOne({ _id: central._id }, { $push: { macetas: { $each: nuevas } } })
+  }
   res.json({ ok: true, reglas: reglasParaCentral(propias, (maceta) => maceta.sensores ?? []) })
 }

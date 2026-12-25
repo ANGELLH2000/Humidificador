@@ -4,9 +4,9 @@ import { CampoConEtiqueta } from '../moleculas'
 import styles from './FormularioIngreso.module.css'
 
 // Organismo FormularioIngreso = 2 moléculas CampoConEtiqueta (correo y contraseña) + átomo Casilla
-// + 2 átomos Boton (Entrar y Entrar con Google) + enlaces para recuperar la contraseña y crear cuenta.
+// + átomo Boton (Entrar) + enlaces para recuperar la contraseña y crear cuenta.
 // onEntrar recibe { correo, contrasena, recordar }. error muestra un mensaje debajo de la contraseña.
-export default function FormularioIngreso({ onEntrar, onGoogle, onOlvido, onCrearCuenta, error, cargando = false }) {
+export default function FormularioIngreso({ onEntrar, onOlvido, onCrearCuenta, error, cargando = false }) {
   const [correo, setCorreo] = useState('')
   const [contrasena, setContrasena] = useState('')
   const [recordar, setRecordar] = useState(true)
@@ -20,7 +20,7 @@ export default function FormularioIngreso({ onEntrar, onGoogle, onOlvido, onCrea
     <form className={styles.formulario} onSubmit={enviar}>
       <div>
         <h1 className={styles.titulo}>Entrar</h1>
-        <p className={styles.subtitulo}>Ingresa con tu correo o con tu cuenta de Google.</p>
+        <p className={styles.subtitulo}>Ingresa con tu correo.</p>
       </div>
       <CampoConEtiqueta etiqueta="Correo" type="email" autoComplete="email" required
         placeholder="tucorreo@ejemplo.com" value={correo} onChange={(e) => setCorreo(e.target.value)} />
@@ -31,8 +31,6 @@ export default function FormularioIngreso({ onEntrar, onGoogle, onOlvido, onCrea
         <button type="button" className={styles.enlace} onClick={onOlvido}>¿Olvidaste tu contraseña?</button>
       </div>
       <Boton type="submit" anchoCompleto disabled={cargando}>{cargando ? 'Entrando…' : 'Entrar'}</Boton>
-      <div className={styles.separador} aria-hidden="true"><span />o<span /></div>
-      <Boton variante="secundario" anchoCompleto onClick={onGoogle}>Entrar con Google</Boton>
       <p className={styles.pie}>
         ¿Primera vez en Moray? <button type="button" className={styles.enlace} onClick={onCrearCuenta}>Crear cuenta</button>
       </p>

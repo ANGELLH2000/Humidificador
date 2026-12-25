@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Boton, IconoCentral, PuntoEstado } from '../components/atomos'
 import { LIMITES } from '../components/atomos/limites'
 import { TarjetaMaceta } from '../components/moleculas'
+import { MAX_MACETAS } from '../components/atomos/limites'
 import FormularioEditarMaceta from '../components/organismos/FormularioEditarMaceta'
 import FormularioEliminarCentral from '../components/organismos/FormularioEliminarCentral'
 import FormularioNombreCentral from '../components/organismos/FormularioNombreCentral'
@@ -22,7 +23,8 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
   const [eliminando, setEliminando] = useState(false)
   const [editandoMaceta, setEditandoMaceta] = useState(null)
   const guardada = Boolean(central.id)
-  const macetas = (guardada || central.macetas?.length ? central.macetas ?? [] : MACETAS_EJEMPLO).slice(0, 6)
+  const macetas = (guardada || central.macetas?.length ? central.macetas ?? [] : MACETAS_EJEMPLO).slice(0, central.capacidad ?? MAX_MACETAS)
+  const capacidad = central.capacidad ?? MAX_MACETAS
   const minutos = Number.isFinite(central.minutos) ? central.minutos : null
   const enLinea = !guardada || (minutos !== null && minutos <= LIMITES.EstadoConexion.enLinea)
   const ultimaLectura = !guardada ? 'última lectura hace 12 s'
@@ -51,7 +53,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
             <h1>{nombre}</h1>
             <div className={styles.estado}>
               <PuntoEstado estado={enLinea ? 'bien' : 'apagado'} />
-              <span><strong>{enLinea ? 'En línea' : 'Sin conexión'}</strong> · {macetas.length} de 6 macetas · {ultimaLectura}</span>
+              <span><strong>{enLinea ? 'En línea' : 'Sin conexión'}</strong> · {macetas.length} de {capacidad} macetas · {ultimaLectura}</span>
             </div>
           </div>
           {(onRenombrar || onEliminar) && (
@@ -63,16 +65,16 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
         </header>
 
         <div className={styles.resumen}>
-          <span>{macetas.length} de 6 macetas conectadas a esta central</span>
+          <span>{macetas.length} de {capacidad} macetas conectadas a esta central</span>
         </div>
 
         <div className={styles.macetas}>
           {macetas.map((maceta, indice) => <TarjetaMaceta key={`${maceta.nombre}-${indice}`} maceta={maceta} onAbrir={onAbrirMaceta ? () => onAbrirMaceta(maceta) : undefined} onEditar={onEditarMaceta ? () => setEditandoMaceta(maceta) : undefined} />)}
         </div>
 
-        {macetas.length < 6 && (
+        {macetas.length < capacidad && (
           <p className={styles.libres}>
-            {macetas.length === 5 ? 'Queda 1 lugar libre' : `Quedan ${6 - macetas.length} lugares libres`} en esta central.
+            {capacidad - macetas.length === 1 ? 'Queda 1 lugar libre' : `Quedan ${capacidad - macetas.length} lugares libres`} en esta central.
           </p>
         )}
       </section>

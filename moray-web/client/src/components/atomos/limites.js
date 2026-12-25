@@ -22,7 +22,7 @@ export const LIMITES = {
   FormularioRegistro: { nombre: 30, contrasenaMinima: 8 },
 }
 
-// Una central atiende como máximo 6 macetas.
+// Macetas que acepta una central cuando ella no indica otra cantidad.
 export const MAX_MACETAS = 6
 
 // Umbrales de temperatura en °C para el Chip con temperatura: debajo de "baja" es frío,

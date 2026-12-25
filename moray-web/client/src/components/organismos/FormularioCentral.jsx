@@ -82,7 +82,7 @@ export default function FormularioCentral({ ambientes = [], token, onClose, onAg
   }
 
   return (
-    <Ventana titulo="Agregar una central" texto="Cada central cuida hasta 6 macetas." onClose={onClose}>
+    <Ventana titulo="Agregar una central" texto="Cada central indica cuántas macetas acepta." onClose={onClose}>
       <form onSubmit={confirmar}>
         <div className={styles.pasos}>
           <section className={styles.paso}>

@@ -55,7 +55,7 @@ export const FICHAS_MOLECULAS = [
     nivel: 'MOLÉCULA',
     usa: ['IconoMaceta', 'nombre', 'PuntoEstado'],
     descripcion: 'La pastilla de cada planta: su dibujo y su nombre. Es la pieza que más se repite.',
-    donde: 'Los seis lugares de cada central y la lista de macetas.',
+    donde: 'Los lugares de cada central y la lista de macetas.',
     importar: IMPORTAR('Maceta'),
     usar: `<Maceta nombre="Helecho" planta="helecho" />
 <Maceta nombre="Tomatito" planta="tomate" estado="atencion" onClick={verDetalle} />`,
@@ -84,15 +84,16 @@ export const FICHAS_MOLECULAS = [
     props: [
       ['nombre', 'el nombre de la central', '—'],
       ['minutos', 'minutos desde el último dato (pasa a EstadoConexion)', '0'],
-      ['macetas', `de 0 a ${MAX_MACETAS}`, '0'],
+      ['macetas', 'de 0 a la capacidad', '0'],
+      ['capacidad', 'macetas que acepta la central', `${MAX_MACETAS}`],
     ],
     caracteristicas: [
       'Lleva dentro otra molécula, EstadoConexion: una molécula puede usar otra si su tarea sigue siendo una sola.',
-      `El chip muestra «n de ${MAX_MACETAS}».`,
+      'El chip muestra «n de capacidad».',
     ],
     limites: [
       `Nombre de ${L.EncabezadoCentral.nombre} letras como máximo.`,
-      `Macetas entre 0 y ${MAX_MACETAS}: una central atiende como máximo ${MAX_MACETAS}.`,
+      'Macetas entre 0 y la capacidad que indique la central.',
     ],
   },
   {

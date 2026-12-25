@@ -14,7 +14,8 @@ async function centralesParaAmbiente(ambiente, db, usuarioId) {
     .toArray()
 
   return Promise.all(centrales.map(async (central) => {
-    const macetas = Array.isArray(central.macetas) ? central.macetas.slice(0, 6) : []
+    const capacidad = central.capacidad ?? 6
+    const macetas = Array.isArray(central.macetas) ? central.macetas.slice(0, capacidad) : []
     const lecturas = macetas.length
       ? await db.collection('lecturas')
         .find({ centralId: central._id, maceta: { $in: macetas.map((maceta) => maceta.nombre) } })
@@ -33,6 +34,7 @@ async function centralesParaAmbiente(ambiente, db, usuarioId) {
     return {
       id: central._id.toString(),
       nombre: central.nombre,
+      capacidad,
       minutos: minutosDesde(central.ultimaConexion),
       macetas: macetas.map((maceta) => {
         const recientes = lecturasPorMaceta.get(maceta.nombre) ?? []

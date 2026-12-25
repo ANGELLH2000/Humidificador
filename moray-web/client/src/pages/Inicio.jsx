@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { matchPath, useLocation, useNavigate } from 'react-router'
 import { Boton, IconoMaceta } from '../components/atomos'
 import { AvisoPaso } from '../components/moleculas'
+import { MAX_MACETAS } from '../components/atomos/limites'
 import {
   Ambiente,
   FormularioAmbiente,
@@ -191,7 +192,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
 
   const primeraCentral = ambientesActuales[0]?.centrales?.[0]
   const espaciosLibres = primeraCentral
-    ? Math.max(0, 6 - primeraCentral.macetas.length)
+    ? Math.max(0, (primeraCentral.capacidad ?? MAX_MACETAS) - primeraCentral.macetas.length)
     : 0
 
   const ruta = matchPath('/central/:centralId/maceta/:maceta', pathname) ?? matchPath('/central/:centralId', pathname)
@@ -373,7 +374,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
                 <span className={styles.numero}>3</span>
                 <p>
                   <strong>Agrega tus macetas</strong>
-                  <span>Hasta 6 por central.</span>
+                  <span>Tantas como acepte tu central.</span>
                 </p>
               </div>
             </div>
@@ -429,6 +430,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
                         nombre={central.nombre}
                         minutos={central.minutos}
                         macetas={central.macetas}
+                        capacidad={central.capacidad}
                         onEntrar={() => navegar(rutaCentral(central))}
                       />
                     ))}

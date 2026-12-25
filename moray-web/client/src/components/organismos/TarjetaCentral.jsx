@@ -11,19 +11,19 @@ function resumen(macetas) {
   return ['Todo bien', 'bien']
 }
 
-// Organismo TarjetaCentral = molécula EncabezadoCentral + 6 lugares (molécula Maceta o átomo EspacioLibre)
-// + un pie con el estado general y "Entrar". macetas es una lista de { nombre, planta, estado } (máximo 6).
-export default function TarjetaCentral({ nombre, minutos = 0, macetas = [], onEntrar, onElegirMaceta }) {
-  if (macetas.length > MAX_MACETAS && import.meta.env.DEV) {
-    console.warn(`TarjetaCentral: ${nombre} tiene ${macetas.length} macetas; solo se muestran ${MAX_MACETAS}.`)
+// Organismo TarjetaCentral = molécula EncabezadoCentral + un lugar por cada maceta que acepta la central (molécula Maceta o átomo EspacioLibre)
+// + un pie con el estado general y "Entrar". macetas es una lista de { nombre, planta, estado } (máximo: capacidad).
+export default function TarjetaCentral({ nombre, minutos = 0, macetas = [], capacidad = MAX_MACETAS, onEntrar, onElegirMaceta }) {
+  if (macetas.length > capacidad && import.meta.env.DEV) {
+    console.warn(`TarjetaCentral: ${nombre} tiene ${macetas.length} macetas; solo se muestran ${capacidad}.`)
   }
-  const lista = macetas.slice(0, MAX_MACETAS)
+  const lista = macetas.slice(0, capacidad)
   const [textoResumen, estado] = resumen(lista)
   return (
     <article className={`${styles.tarjeta} ${onEntrar ? styles.clicable : ''}`} onClick={onEntrar} data-robot>
-      <EncabezadoCentral nombre={nombre} minutos={minutos} macetas={lista.length} />
+      <EncabezadoCentral nombre={nombre} minutos={minutos} macetas={lista.length} capacidad={capacidad} />
       <div className={styles.lugares}>
-        {Array.from({ length: MAX_MACETAS }, (_, i) => {
+        {Array.from({ length: capacidad }, (_, i) => {
           const m = lista[i]
           return m
             ? <Maceta key={i} nombre={m.nombre} planta={m.planta} estado={m.estado}

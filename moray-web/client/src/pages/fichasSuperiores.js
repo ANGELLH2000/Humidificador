@@ -6,17 +6,16 @@ export const FICHAS_ORGANISMOS = [
   {
     nombre: 'FormularioIngreso',
     nivel: 'ORGANISMO',
-    usa: ['CampoConEtiqueta ×2', 'Casilla', 'Boton ×2'],
-    descripcion: 'El formulario para entrar: correo, contraseña, recordarme, entrar con correo o con Google.',
+    usa: ['CampoConEtiqueta ×2', 'Casilla', 'Boton'],
+    descripcion: 'El formulario para entrar: correo, contraseña y recordarme.',
     donde: 'Página de ingreso.',
     importar: "import { FormularioIngreso } from '../components/organismos'",
     usar: `<FormularioIngreso
   onEntrar={({ correo, contrasena, recordar }) => entrar(correo, contrasena)}
-  onGoogle={entrarConGoogle}
   error={mensajeDeError} />`,
     props: [
       ['onEntrar', 'función; recibe { correo, contrasena, recordar }', '—'],
-      ['onGoogle, onOlvido, onCrearCuenta', 'funciones de los otros botones', '—'],
+      ['onOlvido, onCrearCuenta', 'funciones de los otros botones', '—'],
       ['error', 'texto de error bajo la contraseña', '—'],
       ['cargando', 'true · false: el botón dice «Entrando…»', 'false'],
     ],
@@ -71,8 +70,8 @@ export const FICHAS_ORGANISMOS = [
   {
     nombre: 'TarjetaCentral',
     nivel: 'ORGANISMO',
-    usa: ['EncabezadoCentral', `Maceta / EspacioLibre ×${MAX_MACETAS}`, 'resumen'],
-    descripcion: 'Una central con sus seis lugares para macetas y su estado general.',
+    usa: ['EncabezadoCentral', 'Maceta / EspacioLibre × capacidad', 'resumen'],
+    descripcion: 'Una central con sus lugares para macetas y su estado general.',
     donde: 'Dentro de cada Ambiente.',
     importar: "import { TarjetaCentral } from '../components/organismos'",
     usar: `<TarjetaCentral nombre="Central 1" minutos={1}
@@ -85,10 +84,10 @@ export const FICHAS_ORGANISMOS = [
       ['onElegirMaceta', 'función; vuelve botones a las macetas', '—'],
     ],
     caracteristicas: [
-      'Siempre dibuja seis lugares: macetas en los ocupados y EspacioLibre en el resto.',
+      'Dibuja un lugar por cada maceta que acepta la central: macetas en los ocupados y EspacioLibre en el resto.',
       'El pie dice «Todo bien» o cuántas macetas piden atención o necesitan ayuda.',
     ],
-    limites: [`Hasta ${MAX_MACETAS} macetas; las demás no se muestran y se avisa en la consola.`],
+    limites: [`Sin indicar capacidad son ${MAX_MACETAS} lugares; las macetas de más no se muestran y se avisa en la consola.`],
   },
   {
     nombre: 'Ambiente',
@@ -179,9 +178,9 @@ export const FICHAS_PAGINAS = [
     importar: "import Ingreso from './pages/Ingreso'",
     usar: `<Ingreso onEntrar={entrar} onCrearCuenta={irARegistro}
   error={mensajeDeError}
-  aviso={{ titulo: 'Pronto:', texto: 'entrar con Google llega después.' }} />`,
+  aviso={{ titulo: 'Pronto:', texto: 'recuperar la contraseña llega después.' }} />`,
     props: [
-      ['onEntrar, onGoogle, onOlvido, onCrearCuenta', 'pasan al FormularioIngreso', '—'],
+      ['onEntrar, onOlvido, onCrearCuenta', 'pasan al FormularioIngreso', '—'],
       ['error, cargando', 'pasan al FormularioIngreso', '—'],
       ['aviso', '{ titulo, texto, accion, onClick }: un AvisoPaso encima del formulario', '—'],
     ],

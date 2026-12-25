@@ -175,7 +175,7 @@ export const FICHAS = [
     nivel: 'ÁTOMO',
     nombre: 'EspacioLibre',
     descripcion: 'Lugar punteado donde todavía no hay maceta.',
-    donde: 'Lugares vacíos de cada central, hasta completar seis.',
+    donde: 'Lugares vacíos de cada central.',
     importar: IMPORTAR('EspacioLibre'),
     usar: `<EspacioLibre />
 <EspacioLibre texto="Vacío" alto={64} />`,
