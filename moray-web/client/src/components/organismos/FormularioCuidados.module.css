@@ -235,16 +235,7 @@
 }
 
 .restaurar {
-  padding: 8px 0;
-  border: 0;
-  background: transparent;
-  color: var(--moray-verde);
-  font: 600 0.9375rem var(--moray-letra-texto);
-  cursor: pointer;
-}
-
-.restaurar:hover {
-  text-decoration: underline;
+  composes: boton secundario from '../atomos/Boton.module.css';
 }
 
 .botones {
@@ -268,6 +259,7 @@
 
   .acciones {
     display: grid;
+    justify-content: stretch;
   }
 
   .botones {
