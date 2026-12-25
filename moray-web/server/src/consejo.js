@@ -145,13 +145,20 @@ function resumenDelDia(lecturas, rangos) {
 
 const diaDe = (fecha) => new Date(fecha).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', timeZone: 'America/Lima' })
 
+const deDia = (fecha) => {
+  const hora = Number(new Date(fecha).toLocaleTimeString('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'America/Lima' }).slice(0, 2))
+  return hora >= 7 && hora < 17
+}
+
 export function resumenSemana(lecturas, rangos) {
   return SENSORES.flatMap((clave) => {
-    const valores = conValor(lecturas, clave).map((lectura) => lectura[clave])
+    const soloDia = clave === 'luz' || clave === 'uv'
+    const datos = soloDia ? conValor(lecturas, clave).filter((lectura) => deDia(lectura.fecha)) : conValor(lecturas, clave)
+    const valores = datos.map((lectura) => lectura[clave])
     const rango = rangos[clave]
     if (!valores.length || !rango) return []
     const fuera = valores.filter((valor) => fueraDeRango(clave, valor, rango)).length / valores.length
-    return [{ clave, min: redondear(Math.min(...valores)), max: redondear(Math.max(...valores)), promedio: redondear(promedio(valores)), bien: Math.round(100 * (1 - fuera)) }]
+    return [{ clave, min: redondear(Math.min(...valores)), max: redondear(Math.max(...valores)), promedio: redondear(promedio(valores)), bien: Math.round(100 * (1 - fuera)), soloDia }]
   })
 }
 

@@ -67,9 +67,9 @@ function Semana({ resumen }) {
   if (!filas.length) return null
   return (
     <ul className={styles.medidas}>
-      {filas.map(({ clave, texto, unidad, min, max, promedio, bien }) => (
+      {filas.map(({ clave, texto, unidad, min, max, promedio, bien, soloDia }) => (
         <li key={clave}>
-          <span>{texto}<small>Promedio {promedio}{unidad}</small></span>
+          <span>{texto}<small>Promedio {promedio}{unidad}{soloDia ? ', de 7 a. m. a 5 p. m.' : ''}</small></span>
           <strong>{min} a {max}{unidad}</strong>
           <em className={bien >= 85 ? styles.bien : styles.mal}>{bien} % bien</em>
         </li>
