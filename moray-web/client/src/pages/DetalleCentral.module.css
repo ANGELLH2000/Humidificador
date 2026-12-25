@@ -8,6 +8,8 @@
 .infoCentral p { margin: 0 0 2px; color: var(--moray-brote); font-size: 14px; }
 .infoCentral h1 { margin: 0 0 3px; overflow-wrap: anywhere; color: var(--moray-blanco); font: 600 clamp(25px, 3vw, 34px)/1.15 var(--moray-letra-titulo); }
 .infoCentral span { display: block; color: var(--moray-anden); font-size: 14px; line-height: 1.4; }
+.estado { display: flex; align-items: center; gap: 8px; }
+.estado strong { color: var(--moray-blanco); font-weight: 600; }
 .acciones { display: flex; flex-wrap: wrap; gap: 10px; }
 .resumen { align-self: flex-start; max-width: 100%; padding: 4px 12px; border-radius: 99px; background: var(--moray-anden); color: var(--moray-verde); font-size: 14px; font-weight: 600; }
 .macetas { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

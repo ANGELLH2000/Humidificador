@@ -1,0 +1,18 @@
+.avisos { grid-column: 1 / -1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.resumen { margin: -10px 0 6px; color: var(--moray-gris); font-size: 16px; }
+.lista { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.aviso { min-width: 0; padding: 18px 20px; display: flex; align-items: center; gap: 14px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); }
+.textos { min-width: 0; flex: 1; }
+.textos h2 { margin: 0 0 2px; overflow-wrap: anywhere; color: var(--moray-tinta); font: 600 16px/1.3 var(--moray-letra-titulo); }
+.textos p { margin: 0; color: var(--moray-gris); font-size: 14px; }
+.enOrden { padding: 22px 24px; display: flex; align-items: center; gap: 14px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); }
+.enOrden h2 { margin: 0 0 2px; color: var(--moray-verde); font: 600 18px/1.3 var(--moray-letra-titulo); }
+.enOrden p { margin: 0; color: var(--moray-gris); font-size: 14px; }
+.estado { margin: 0; padding: 18px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); color: var(--moray-gris); }
+.error { color: var(--moray-problema); }
+
+@media (max-width: 640px) {
+  .aviso { flex-wrap: wrap; padding: 16px; }
+  .textos { flex-basis: calc(100% - 30px); }
+  .aviso button { width: 100%; }
+}

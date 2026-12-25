@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Boton, IconoCentral } from '../components/atomos'
+import { Boton, IconoCentral, PuntoEstado } from '../components/atomos'
+import { LIMITES } from '../components/atomos/limites'
 import { TarjetaMaceta } from '../components/moleculas'
 import FormularioEditarMaceta from '../components/organismos/FormularioEditarMaceta'
 import FormularioEliminarCentral from '../components/organismos/FormularioEliminarCentral'
@@ -22,7 +23,14 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
   const [editandoMaceta, setEditandoMaceta] = useState(null)
   const guardada = Boolean(central.id)
   const macetas = (guardada || central.macetas?.length ? central.macetas ?? [] : MACETAS_EJEMPLO).slice(0, 6)
-  const ultimaLectura = !guardada ? 'hace 12 s' : central.minutos < 1 ? 'hace menos de 1 min' : `hace ${central.minutos} min`
+  const minutos = Number.isFinite(central.minutos) ? central.minutos : null
+  const enLinea = !guardada || (minutos !== null && minutos <= LIMITES.EstadoConexion.enLinea)
+  const ultimaLectura = !guardada ? 'última lectura hace 12 s'
+    : minutos === null ? 'sin lecturas todavía'
+      : minutos < 1 ? 'última lectura hace menos de 1 min'
+        : minutos < 60 ? `última lectura hace ${minutos} min`
+          : minutos < 1440 ? `última lectura hace ${Math.round(minutos / 60)} h`
+            : `última lectura hace ${Math.round(minutos / 1440)} ${Math.round(minutos / 1440) === 1 ? 'día' : 'días'}`
   const nombre = central.nombre || 'Central 1'
 
   return (
@@ -41,7 +49,10 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
           <div className={styles.infoCentral}>
             <p>{ambiente}</p>
             <h1>{nombre}</h1>
-            <span>En línea · {macetas.length} de 6 macetas · última lectura {ultimaLectura}</span>
+            <div className={styles.estado}>
+              <PuntoEstado estado={enLinea ? 'bien' : 'apagado'} />
+              <span><strong>{enLinea ? 'En línea' : 'Sin conexión'}</strong> · {macetas.length} de 6 macetas · {ultimaLectura}</span>
+            </div>
           </div>
           {(onRenombrar || onEliminar) && (
             <div className={styles.acciones}>

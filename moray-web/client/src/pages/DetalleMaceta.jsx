@@ -26,7 +26,50 @@ function horaLocal(fecha, segundos = false) {
   return valor ? valor.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', ...(segundos ? { second: '2-digit' } : {}) }) : '—'
 }
 
-function GraficaSensor({ clave, lecturas, rango, puntoActivo, alElegirPunto }) {
+function diaYHora(fecha) {
+  const valor = fechaValida(fecha)
+  return valor ? valor.toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '—'
+}
+
+const PERIODOS = [
+  { id: 'ahora', texto: 'Ahora' },
+  { id: 'dia', texto: 'Día' },
+  { id: 'semana', texto: 'Semana' },
+]
+
+const ARTICULOS = {
+  temperatura: 'la temperatura',
+  humedad: 'la humedad',
+  suelo: 'la humedad del suelo',
+  agua: 'el agua',
+  luz: 'la luz',
+  uv: 'el índice UV',
+  ph: 'el pH',
+}
+
+function fraseRegla(regla) {
+  if (regla.modo === 'encendido') return 'Encendido a mano'
+  if (regla.modo === 'apagado') return 'Apagado a mano'
+  const { sensor, comparador, valor } = regla.encender
+  return `Automático: enciende si ${ARTICULOS[sensor] ?? sensor} ${comparador === 'sube' ? 'sube' : 'baja'} de ${valor}${SENSORES[sensor]?.unidad ?? ''}`
+}
+
+function estadoActuador(lecturas, nombre) {
+  const conDato = lecturas.filter((lectura) => typeof lectura.actuadores?.[nombre] === 'boolean')
+  const ultima = conDato.at(-1)
+  if (!ultima) return null
+  const encendido = ultima.actuadores[nombre]
+  let desde = null
+  for (let indice = conDato.length - 1; indice > 0; indice--) {
+    if (conDato[indice - 1].actuadores[nombre] !== encendido) {
+      desde = conDato[indice].fecha
+      break
+    }
+  }
+  return { encendido, desde }
+}
+
+function GraficaSensor({ clave, lecturas, rango, puntoActivo, alElegirPunto, formatoFecha = horaLocal }) {
   const sensor = SENSORES[clave]
   const puntos = agrupar(lecturas.flatMap((lectura, indice) => {
     const valor = valoresDe(lectura).find((medicion) => medicion.clave === clave)
@@ -56,7 +99,7 @@ function GraficaSensor({ clave, lecturas, rango, puntoActivo, alElegirPunto }) {
   }))
   const marcas = [...new Set([0, Math.floor((puntos.length - 1) / 2), puntos.length - 1])]
   const activo = puntoActivo?.clave === clave ? animadas.find((punto) => punto.indice === puntoActivo.indice) : null
-  const textoActivo = activo ? `${sensor.etiqueta}: ${activo.valor}${sensor.unidad} · ${horaLocal(activo.fecha)}${activo.promedio ? ' (promedio)' : ''}` : ''
+  const textoActivo = activo ? `${sensor.etiqueta}: ${activo.valor}${sensor.unidad} · ${formatoFecha(activo.fecha)}${activo.promedio ? ' (promedio)' : ''}` : ''
   const anchoTooltip = Math.min(350, Math.max(150, textoActivo.length * 6 + 18))
   const xTooltip = activo ? Math.max(IZQUIERDA + anchoTooltip / 2, Math.min(DERECHA - anchoTooltip / 2, activo.x)) : 0
   const yTooltip = activo ? Math.max(ARRIBA + 32, activo.y - 12) : 0
@@ -82,7 +125,7 @@ function GraficaSensor({ clave, lecturas, rango, puntoActivo, alElegirPunto }) {
           <line x1={IZQUIERDA} x2={DERECHA} y1={ABAJO} y2={ABAJO} className={styles.eje} />
           {marcas.map((indice) => {
             const punto = posiciones[indice]
-            return <text key={indice} x={punto.x} y={ALTO - 12} textAnchor="middle" className={styles.etiquetaEje}>{horaLocal(punto.fecha)}</text>
+            return <text key={indice} x={punto.x} y={ALTO - 12} textAnchor="middle" className={styles.etiquetaEje}>{formatoFecha(punto.fecha)}</text>
           })}
           {posiciones.length > 1 && <path d={trazarCurva(animadas)} pathLength="1" className={styles.linea} />}
           {activo && (
@@ -99,14 +142,14 @@ function GraficaSensor({ clave, lecturas, rango, puntoActivo, alElegirPunto }) {
                 r="14"
                 className={styles.hitBox}
                 tabIndex="0"
-                aria-label={`${sensor.etiqueta}: ${punto.valor}${sensor.unidad} a las ${horaLocal(punto.fecha)}`}
+                aria-label={`${sensor.etiqueta}: ${punto.valor}${sensor.unidad} a las ${formatoFecha(punto.fecha)}`}
                 onPointerEnter={(evento) => evento.pointerType === 'mouse' && alElegirPunto({ clave, indice: punto.indice })}
                 onPointerLeave={(evento) => evento.pointerType === 'mouse' && alElegirPunto(null)}
                 onPointerDown={() => alElegirPunto({ clave, indice: punto.indice })}
                 onFocus={() => alElegirPunto({ clave, indice: punto.indice })}
                 onBlur={() => alElegirPunto(null)}
               >
-                <title>{`${sensor.etiqueta}: ${punto.valor}${sensor.unidad} · ${horaLocal(punto.fecha)}`}</title>
+                <title>{`${sensor.etiqueta}: ${punto.valor}${sensor.unidad} · ${formatoFecha(punto.fecha)}`}</title>
               </circle>
               {(pocos || activo?.indice === punto.indice) && (
                 <circle cx={punto.x} cy={punto.y} r={activo?.indice === punto.indice ? 7 : 5} className={styles.punto} pointerEvents="none" />
@@ -161,6 +204,39 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
     }
   }, [central?.id, maceta.id, maceta.nombre, token])
 
+  const [periodo, setPeriodo] = useState('ahora')
+  const [historial, setHistorial] = useState([])
+  const [cargandoHistorial, setCargandoHistorial] = useState(false)
+  const [errorHistorial, setErrorHistorial] = useState('')
+
+  useEffect(() => {
+    let vigente = true
+    setHistorial([])
+    setErrorHistorial('')
+    if (periodo === 'ahora' || !central?.id || !token) {
+      setCargandoHistorial(false)
+      return () => { vigente = false }
+    }
+
+    setCargandoHistorial(true)
+    const cargar = () => listarLecturasMaceta(central.id, maceta.nombre, token, periodo).then((respuesta) => {
+      if (!vigente) return
+      if (respuesta.ok) {
+        setHistorial(respuesta.lecturas ?? [])
+        setErrorHistorial('')
+      } else {
+        setErrorHistorial(respuesta.mensaje || 'No se pudo cargar el historial.')
+      }
+      setCargandoHistorial(false)
+    })
+    cargar()
+    const intervalo = setInterval(cargar, 60000)
+    return () => {
+      vigente = false
+      clearInterval(intervalo)
+    }
+  }, [periodo, central?.id, maceta.nombre, token])
+
   const [cuidados, setCuidados] = useState(null)
   const [ventanaCuidados, setVentanaCuidados] = useState(false)
   const [errorCuidados, setErrorCuidados] = useState('')
@@ -210,7 +286,9 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
   const ultima = lecturas.at(-1)
   const mediciones = ultima ? valoresDe(ultima) : []
   const adicionales = ultima ? adicionalesDe(ultima) : 0
-  const sensores = [...new Set(lecturas.flatMap((lectura) => valoresDe(lectura).map((valor) => valor.clave)))]
+  const serie = periodo === 'ahora' ? lecturas : historial
+  const sensores = [...new Set(serie.flatMap((lectura) => valoresDe(lectura).map((valor) => valor.clave)))]
+  const actuadores = cuidados?.actuadores ?? []
 
   return (
     <PlantillaPanel menuActivo="ambientes" menuOpciones={menuOpciones} onMenu={onMenu} alto={alto}>
@@ -258,11 +336,62 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
               ))}
               {adicionales > 0 && <p className={styles.adicionales}>{adicionales === 1 ? '1 dato adicional no se muestra' : `${adicionales} datos adicionales no se muestran`}</p>}
             </section>
-            <section className={styles.graficas} aria-label="Historial de mediciones">
-              {sensores.map((clave) => (
-                <GraficaSensor key={clave} clave={clave} lecturas={lecturas} rango={cuidados?.rangos?.[clave]} puntoActivo={puntoActivo} alElegirPunto={setPuntoActivo} />
-              ))}
-            </section>
+            {actuadores.length > 0 && (
+              <section className={styles.actuadores} aria-label="Actuadores">
+                {actuadores.map((regla) => {
+                  const estado = estadoActuador(lecturas, regla.nombre)
+                  return (
+                    <article className={styles.actuador} key={regla.nombre}>
+                      <span className={`${styles.luz} ${estado?.encendido ? styles.luzEncendida : ''}`} aria-hidden="true" />
+                      <div className={styles.actuadorTexto}>
+                        <h2>{regla.nombre}</h2>
+                        <p>{fraseRegla(regla)}</p>
+                      </div>
+                      <div className={styles.actuadorEstado}>
+                        <span className={`${styles.insignia} ${estado ? (estado.encendido ? styles.encendido : styles.apagado) : styles.sinDato}`}>
+                          {estado ? (estado.encendido ? 'Encendido' : 'Apagado') : 'Sin dato'}
+                        </span>
+                        {estado?.desde && <small>desde las {horaLocal(estado.desde)}</small>}
+                      </div>
+                    </article>
+                  )
+                })}
+              </section>
+            )}
+            <div className={styles.historialCabecera}>
+              <h2>Historial</h2>
+              {central?.id && (
+                <div className={styles.periodos} role="group" aria-label="Periodo del historial">
+                  {PERIODOS.map((opcion) => (
+                    <button
+                      type="button"
+                      key={opcion.id}
+                      className={`${styles.periodo} ${periodo === opcion.id ? styles.periodoActivo : ''}`}
+                      aria-pressed={periodo === opcion.id}
+                      onClick={() => {
+                        setPuntoActivo(null)
+                        setPeriodo(opcion.id)
+                      }}
+                    >
+                      {opcion.texto}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            {cargandoHistorial ? (
+              <p className={styles.estadoCarga} role="status" aria-busy="true">Cargando historial...</p>
+            ) : errorHistorial ? (
+              <p className={styles.estadoError} role="alert">{errorHistorial}</p>
+            ) : serie.length === 0 ? (
+              <p className={styles.sinMediciones}>Sin mediciones en este periodo</p>
+            ) : (
+              <section className={styles.graficas} aria-label="Historial de mediciones">
+                {sensores.map((clave) => (
+                  <GraficaSensor key={`${periodo}-${clave}`} clave={clave} lecturas={serie} rango={cuidados?.rangos?.[clave]} puntoActivo={puntoActivo} alElegirPunto={setPuntoActivo} formatoFecha={periodo === 'semana' ? diaYHora : horaLocal} />
+                ))}
+              </section>
+            )}
           </>
         )}
       </section>

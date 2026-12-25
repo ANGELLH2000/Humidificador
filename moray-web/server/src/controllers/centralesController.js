@@ -1,6 +1,7 @@
 import { ObjectId } from 'mongodb'
 import { obtenerDB } from '../config/db.js'
 import { cuidadosDe, sensoresDe, validarCuidados } from '../cuidados.js'
+import { RANGOS, agruparLecturas } from '../historial.js'
 
 export async function listarCentralesNuevas(req, res) {
   const centrales = await obtenerDB().collection('centrales')
@@ -29,6 +30,16 @@ export async function listarLecturasMaceta(req, res) {
   const central = await db.collection('centrales').findOne({ _id: centralId, usuarioId: req.usuario.id })
   if (!central || !central.macetas?.some((maceta) => maceta.nombre === nombre)) {
     return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o la maceta.' })
+  }
+
+  const rango = RANGOS[req.query.rango]
+  if (rango) {
+    const desde = new Date(Date.now() - rango.horas * 3600000)
+    const crudas = await db.collection('lecturas')
+      .find({ centralId, maceta: nombre, fecha: { $gte: desde } }, { projection: { _id: 0, centralId: 0, maceta: 0 } })
+      .sort({ fecha: 1 })
+      .toArray()
+    return res.json({ ok: true, rango: req.query.rango, intervalo: rango.minutos, lecturas: agruparLecturas(crudas, rango.minutos) })
   }
 
   const lecturas = await db.collection('lecturas')

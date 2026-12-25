@@ -29,6 +29,28 @@
 .medicionActual span { color: var(--moray-gris); font-size: 13px; }
 .medicionActual strong { overflow-wrap: anywhere; color: var(--moray-tinta); font-size: 20px; }
 .adicionales { grid-column: 1 / -1; align-self: flex-start; margin: 0; padding: 4px 10px; border-radius: 99px; background: var(--moray-anden); color: var(--moray-verde); font-size: 12px; font-weight: 600; }
+.actuadores { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.actuador { min-width: 0; padding: 16px 20px; display: flex; align-items: center; gap: 14px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); }
+.luz { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--moray-linea); }
+.luz::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--moray-apagado); }
+.luzEncendida { background: var(--moray-anden); }
+.luzEncendida::after { background: var(--moray-bien); }
+.actuadorTexto { min-width: 0; flex: 1; }
+.actuadorTexto h2 { margin: 0 0 2px; overflow-wrap: anywhere; color: var(--moray-tinta); font: 600 17px/1.25 var(--moray-letra-titulo); }
+.actuadorTexto p { margin: 0; color: var(--moray-gris); font-size: 14px; }
+.actuadorEstado { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.actuadorEstado small { color: var(--moray-gris); font-size: 12px; }
+.insignia { padding: 4px 14px; border-radius: 99px; font-size: 14px; font-weight: 600; }
+.encendido { background: var(--moray-anden); color: var(--moray-verde); }
+.apagado { background: var(--moray-linea); color: var(--moray-tinta); }
+.sinDato { background: var(--moray-papel); color: var(--moray-gris); }
+.historialCabecera { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.historialCabecera h2 { margin: 0; color: var(--moray-tinta); font: 600 20px/1.25 var(--moray-letra-titulo); }
+.periodos { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--moray-borde); border-radius: 14px; background: var(--moray-blanco); }
+.periodo { min-width: 76px; padding: 8px 16px; border: 0; border-radius: 10px; background: transparent; color: var(--moray-tinta); font: 600 14px var(--moray-letra-texto); cursor: pointer; }
+.periodo:hover { background: var(--moray-papel); }
+.periodo:focus-visible { outline: 3px solid var(--moray-dato); outline-offset: 1px; }
+.periodoActivo, .periodoActivo:hover { background: var(--moray-verde); color: var(--moray-blanco); }
 .graficas { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .grafica { min-width: 0; padding: 16px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); }
 .grafica h2 { margin: 0 0 8px; color: var(--moray-tinta); font: 600 18px/1.25 var(--moray-letra-titulo); }
@@ -70,4 +92,8 @@
   .descarga button { width: 100%; }
   .icono { width: 60px; height: 60px; flex-basis: 60px; }
   .svg { height: 210px; }
+  .actuador { padding: 14px 16px; flex-wrap: wrap; }
+  .actuadorEstado { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; }
+  .periodos { width: 100%; }
+  .periodo { flex: 1; min-width: 0; }
 }

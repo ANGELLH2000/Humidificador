@@ -65,11 +65,13 @@ export const listarTodasLasLecturas = (centralId, nombre, token) =>
 
 export const generarCodigo = (token) => pedir('/api/dispositivos/codigo', { metodo: 'POST', token })
 
-export const listarLecturasMaceta = (centralId, nombre, token) =>
-  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/lecturas`, { token })
+export const listarLecturasMaceta = (centralId, nombre, token, rango) =>
+  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/lecturas${rango ? `?rango=${encodeURIComponent(rango)}` : ''}`, { token })
 
 export const obtenerCuidados = (centralId, nombre, token) =>
   pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/cuidados`, { token })
 
 export const guardarCuidados = (centralId, nombre, datos, token) =>
   pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/cuidados`, { metodo: 'PUT', datos, token })
+
+export const listarAvisos = (token) => pedir('/api/avisos', { token })

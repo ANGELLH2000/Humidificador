@@ -26,6 +26,8 @@
 .opcion:hover { background: rgba(255, 255, 255, 0.08); }
 .opcion:focus-visible { outline: 3px solid var(--moray-brote); outline-offset: 1px; }
 .activa, .activa:hover { background: var(--moray-brote); color: var(--moray-verde); font-weight: 600; }
+.contador { display: inline-block; min-width: 12px; margin-left: 10px; padding: 1px 6px; border-radius: 99px; background: var(--moray-brote); color: var(--moray-verde); font-size: 12px; font-weight: 600; line-height: 1.4; text-align: center; }
+.activa .contador { background: var(--moray-verde); color: var(--moray-blanco); }
 @media (max-width: 640px) {
   .menu { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; padding: 12px 14px; }
   .lista { flex-direction: row; }

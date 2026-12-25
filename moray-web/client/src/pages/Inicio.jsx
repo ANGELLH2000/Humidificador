@@ -12,8 +12,9 @@ import {
   TarjetaCentral,
 } from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
-import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral, eliminarCentral, renombrarAmbiente, eliminarAmbiente, editarMaceta } from '../services/api'
+import { crearAmbiente as guardarAmbiente, listarAmbientes, listarAvisos, renombrarCentral, eliminarCentral, renombrarAmbiente, eliminarAmbiente, editarMaceta } from '../services/api'
 import { leerSesion } from '../services/sesion'
+import Avisos from './Avisos'
 import DetalleCentral from './DetalleCentral'
 import DetalleMaceta from './DetalleMaceta'
 import styles from './Inicio.module.css'
@@ -53,6 +54,44 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
   const [ambientesActuales, setAmbientesActuales] = useState(() => usuario ? [] : ambientes)
   const [cargandoAmbientes, setCargandoAmbientes] = useState(Boolean(usuario))
   const [errorAmbientes, setErrorAmbientes] = useState('')
+  const [avisos, setAvisos] = useState([])
+  const [cargandoAvisos, setCargandoAvisos] = useState(Boolean(usuario))
+  const [errorAvisos, setErrorAvisos] = useState('')
+
+  useEffect(() => {
+    let vigente = true
+    setAvisos([])
+    setErrorAvisos('')
+    const token = usuario ? leerSesion()?.token : null
+    if (!token) {
+      setCargandoAvisos(false)
+      return () => {
+        vigente = false
+      }
+    }
+
+    setCargandoAvisos(true)
+    let primera = true
+    const cargar = () => listarAvisos(token).then((resultado) => {
+      if (!vigente) return
+      if (resultado.ok) {
+        setAvisos(resultado.avisos ?? [])
+        setErrorAvisos('')
+      } else if (primera) {
+        setErrorAvisos(resultado.mensaje || 'No se pudieron cargar los avisos.')
+      }
+      primera = false
+      setCargandoAvisos(false)
+    })
+    cargar()
+    const intervalo = setInterval(cargar, 15000)
+    return () => {
+      vigente = false
+      clearInterval(intervalo)
+    }
+  }, [usuario])
+
+  const menu = MENU_CON_SALIR.map((opcion) => opcion.id === 'avisos' ? { ...opcion, contador: avisos.length } : opcion)
 
   useEffect(() => {
     let vigente = true
@@ -219,7 +258,23 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
 
   function elegirMenu(id) {
     if (id === 'ambientes') navegar('/')
+    if (id === 'avisos') navegar('/avisos')
     if (id === 'salir') onSalir?.()
+  }
+
+  if (matchPath('/avisos', pathname)) {
+    return (
+      <Avisos
+        avisos={avisos}
+        cargando={cargandoAvisos}
+        error={errorAvisos}
+        menuOpciones={menu}
+        onMenu={elegirMenu}
+        alto={alto}
+        onVerCentral={(aviso) => navegar(`/central/${encodeURIComponent(aviso.centralId)}`)}
+        onVerMaceta={(aviso) => navegar(`/central/${encodeURIComponent(aviso.centralId)}/maceta/${encodeURIComponent(aviso.maceta)}`)}
+      />
+    )
   }
 
   if (centralAbierta && macetaAbierta) {
@@ -229,7 +284,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         central={centralAbierta.central}
         maceta={macetaAbierta}
         token={usuario ? leerSesion()?.token : undefined}
-        menuOpciones={MENU_CON_SALIR}
+        menuOpciones={menu}
         onMenu={elegirMenu}
         alto={alto}
         onVolverCentral={() => navegar(rutaCentral(centralAbierta.central))}
@@ -243,7 +298,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
       <DetalleCentral
         ambiente={centralAbierta.ambiente}
         central={centralAbierta.central}
-        menuOpciones={MENU_CON_SALIR}
+        menuOpciones={menu}
         onMenu={elegirMenu}
         alto={alto}
         onVolver={() => navegar('/')}
@@ -265,7 +320,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
     <>
       <PlantillaPanel
         menuActivo="ambientes"
-        menuOpciones={MENU_CON_SALIR}
+        menuOpciones={menu}
         onMenu={elegirMenu}
         subtitulo={subtitulo}
         titulo="Tus ambientes"

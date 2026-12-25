@@ -23,6 +23,7 @@ export default function MenuLateral({ activo = 'ambientes', opciones = OPCIONES,
             <button type="button" className={`${styles.opcion} ${o.id === activo ? styles.activa : ''}`}
               aria-current={o.id === activo ? 'page' : undefined} onClick={() => onElegir?.(o.id)}>
               {recortar(o.texto, LIMITES.MenuLateral.texto, 'MenuLateral')}
+              {o.contador > 0 && <span className={styles.contador}>{o.contador > 99 ? '99+' : o.contador}</span>}
             </button>
           </li>
         ))}

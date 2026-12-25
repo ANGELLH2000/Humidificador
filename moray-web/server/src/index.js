@@ -7,6 +7,7 @@ import ambientesRoutes from "./routes/ambientes.js";
 import centralesRoutes from "./routes/centrales.js";
 import dispositivosRoutes from "./routes/dispositivos.js";
 import lecturasRoutes from "./routes/lecturas.js";
+import avisosRoutes from "./routes/avisos.js";
 
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 64) {
@@ -22,6 +23,7 @@ app.use("/api/ambientes", ambientesRoutes);
 app.use("/api/centrales", centralesRoutes);
 app.use("/api/dispositivos", dispositivosRoutes);
 app.use("/api/lecturas", lecturasRoutes);
+app.use("/api/avisos", avisosRoutes);
 
 app.get("/api/salud", (req, res) => {
   res.json({ ok: true, mensaje: "Servidor de Moray funcionando" });
