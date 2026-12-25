@@ -2,14 +2,23 @@ import { useState } from 'react'
 import { Boton, Campo, IconoMaceta } from '../atomos'
 import Ventana from './Ventana'
 import { PLANTAS } from './plantasOpciones'
+import FichaSugerida from './FichaSugerida'
+import { normalizar } from '../atomos/limites'
+import { fichaDe } from '../../services/fichas'
 import styles from './FormularioMaceta.module.css'
 import estilosError from './FormularioAmbiente.module.css'
 
-export default function FormularioEditarMaceta({ maceta, onClose, onGuardar }) {
+export default function FormularioEditarMaceta({ maceta, fichas = [], onClose, onGuardar, onNuevaFicha }) {
   const [nombre, setNombre] = useState(maceta.nombre)
   const [planta, setPlanta] = useState(maceta.planta || 'generica')
   const [error, setError] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [usarFicha, setUsarFicha] = useState(false)
+  const ficha = fichaDe(fichas, planta)
+  const propias = fichas
+    .filter((item) => !PLANTAS.some((opcion) => opcion.planta === item.id))
+    .map((item) => ({ nombre: item.nombre, planta: item.planta }))
+  const opciones = [...PLANTAS, ...propias]
 
   async function guardar(evento) {
     evento.preventDefault()
@@ -21,7 +30,7 @@ export default function FormularioEditarMaceta({ maceta, onClose, onGuardar }) {
 
     setError('')
     setGuardando(true)
-    const resultado = await onGuardar({ nombre: nombreLimpio, planta })
+    const resultado = await onGuardar({ nombre: nombreLimpio, planta, ...(usarFicha && ficha ? { ficha: ficha.id } : {}) })
     setGuardando(false)
     if (resultado?.ok) {
       onClose()
@@ -53,14 +62,17 @@ export default function FormularioEditarMaceta({ maceta, onClose, onGuardar }) {
           <fieldset className={styles.selector}>
             <legend className={styles.etiqueta}>Tipo de planta</legend>
             <div className={styles.plantas}>
-              {PLANTAS.map((opcion) => (
+              {opciones.map((opcion) => (
                 <label className={styles.planta} key={opcion.planta}>
                   <input
                     type="radio"
                     name="editarTipoPlanta"
                     value={opcion.planta}
-                    checked={planta === opcion.planta}
-                    onChange={() => setPlanta(opcion.planta)}
+                    checked={normalizar(planta) === normalizar(opcion.planta)}
+                    onChange={() => {
+                      setPlanta(opcion.planta)
+                      setUsarFicha(false)
+                    }}
                   />
                   <span className={styles.tarjetaPlanta}>
                     <IconoMaceta planta={opcion.planta} tamano={42} animado={false} />
@@ -71,6 +83,8 @@ export default function FormularioEditarMaceta({ maceta, onClose, onGuardar }) {
             </div>
           </fieldset>
         </div>
+
+        {onNuevaFicha && <FichaSugerida ficha={ficha} usar={usarFicha} onUsar={setUsarFicha} onNuevaFicha={onNuevaFicha} />}
 
         {error && <p className={estilosError.error} role="alert">{error}</p>}
 

@@ -143,7 +143,7 @@ export async function editarMaceta(req, res) {
   res.json({ ok: true, maceta: { nombre, planta } })
 }
 
-async function macetaDelUsuario(req) {
+export async function macetaDelUsuario(req) {
   const { id, nombre } = req.params
   if (!ObjectId.isValid(id)) return {}
   const db = obtenerDB()

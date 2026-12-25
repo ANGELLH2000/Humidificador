@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Boton, IconoMaceta } from '../components/atomos'
 import { PlantillaPanel } from '../components/plantillas'
 import { FormularioCuidados } from '../components/organismos'
+import Consejo from '../components/organismos/Consejo'
 import { guardarCuidados, listarLecturasMaceta, listarTodasLasLecturas, obtenerCuidados } from '../services/api'
 import { adicionalesDe, SENSORES, valoresDe } from '../components/moleculas/sensores'
 import styles from './DetalleMaceta.module.css'
@@ -358,6 +359,7 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
                 })}
               </section>
             )}
+            {central?.id && token && <Consejo centralId={central.id} maceta={maceta.nombre} token={token} version={JSON.stringify(cuidados?.rangos ?? null)} />}
             <div className={styles.historialCabecera}>
               <h2>Historial</h2>
               {central?.id && (

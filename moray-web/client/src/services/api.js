@@ -75,3 +75,13 @@ export const guardarCuidados = (centralId, nombre, datos, token) =>
   pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/cuidados`, { metodo: 'PUT', datos, token })
 
 export const listarAvisos = (token) => pedir('/api/avisos', { token })
+
+export const listarFichas = (token) => pedir('/api/fichas', { token })
+
+export const crearFicha = (datos, token) => pedir('/api/fichas', { metodo: 'POST', datos, token })
+
+export const aplicarFicha = (centralId, nombre, ficha, token) =>
+  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/ficha`, { metodo: 'POST', datos: { ficha }, token })
+
+export const obtenerConsejo = (centralId, nombre, periodo, token) =>
+  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/consejo?periodo=${encodeURIComponent(periodo)}`, { token })

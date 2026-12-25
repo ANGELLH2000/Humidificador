@@ -1,0 +1,16 @@
+.formulario { display: grid; gap: 20px; }
+.paso { min-width: 0; display: grid; gap: 8px; }
+.paso h3, .paso > span { margin: 0; color: var(--moray-tinta); font: 600 16px/1.4 var(--moray-letra-titulo); }
+.texto { margin: 0; padding: 14px; white-space: pre-wrap; overflow-wrap: anywhere; border: 1px solid var(--moray-borde); border-radius: var(--moray-radio); background: var(--moray-anden); color: var(--moray-tinta); font-size: 14px; line-height: 1.5; user-select: all; }
+.copiar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--moray-gris); font-size: 13px; }
+.respuesta { width: 100%; box-sizing: border-box; padding: 12px 14px; resize: vertical; border: 1px solid var(--moray-borde); border-radius: var(--moray-radio); background: var(--moray-blanco); color: var(--moray-tinta); font: 400 14px/1.5 var(--moray-letra-texto); }
+.respuesta:focus { outline: 3px solid var(--moray-anden); border-color: var(--moray-verde); }
+.vista { display: flex; align-items: center; gap: 12px; color: var(--moray-gris); font-size: 14px; }
+.icono { display: inline-flex; flex: none; padding: 8px; border-radius: 12px; background: var(--moray-anden); }
+.aviso { margin: 0; color: var(--moray-atencion-tinta); font-size: 14px; }
+.error { margin: 0; color: var(--moray-problema); font-size: 14px; }
+.acciones { display: flex; justify-content: flex-end; gap: 10px; padding-top: 18px; border-top: 1px solid var(--moray-linea); }
+@media (max-width: 640px) {
+  .acciones { display: grid; grid-template-columns: 1fr; }
+  .acciones button { width: 100%; }
+}

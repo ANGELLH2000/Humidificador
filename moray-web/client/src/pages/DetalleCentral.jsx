@@ -18,7 +18,7 @@ const MACETAS_EJEMPLO = [
   { nombre: 'Peperomia', planta: 'generica', estado: 'bien', conectado: 'Sensor de suelo', suelo: '41 %', aire: '—', agua: '—', nota: 'Sin novedades.' },
 ]
 
-export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver, onAbrirMaceta, onRenombrar, onEliminar, onEditarMaceta }) {
+export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver, onAbrirMaceta, onRenombrar, onEliminar, onEditarMaceta, fichas, onNuevaFicha }) {
   const [renombrando, setRenombrando] = useState(false)
   const [eliminando, setEliminando] = useState(false)
   const [editandoMaceta, setEditandoMaceta] = useState(null)
@@ -80,7 +80,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
       </section>
       {renombrando && <FormularioNombreCentral nombreActual={nombre} onClose={() => setRenombrando(false)} onGuardar={onRenombrar} />}
       {eliminando && <FormularioEliminarCentral nombre={nombre} onClose={() => setEliminando(false)} onEliminar={onEliminar} />}
-      {editandoMaceta && <FormularioEditarMaceta maceta={editandoMaceta} onClose={() => setEditandoMaceta(null)} onGuardar={(cambios) => onEditarMaceta(editandoMaceta.nombre, cambios)} />}
+      {editandoMaceta && <FormularioEditarMaceta maceta={editandoMaceta} fichas={fichas} onNuevaFicha={onNuevaFicha} onClose={() => setEditandoMaceta(null)} onGuardar={(cambios) => onEditarMaceta(editandoMaceta.nombre, cambios)} />}
     </PlantillaPanel>
   )
 }

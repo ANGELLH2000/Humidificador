@@ -13,7 +13,7 @@ const GENERICA = {
   ph: [5.5, 7],
 }
 
-const POR_PLANTA = {
+export const POR_PLANTA = {
   helecho: { temperatura: [16, 24], humedad: [50, 80], suelo: [40, 70], luz: [500, 10000], uv: [0, 3], ph: [5, 6.5] },
   monstera: { temperatura: [18, 27], humedad: [50, 75], suelo: [30, 60], luz: [2000, 15000], uv: [0, 4], ph: [5.5, 7] },
   orquidea: { temperatura: [18, 28], humedad: [50, 80], suelo: [20, 50], luz: [2000, 15000], uv: [0, 4], ph: [5.5, 6.5] },
@@ -27,7 +27,7 @@ const POR_PLANTA = {
   girasol: { temperatura: [18, 30], humedad: [40, 70], suelo: [40, 70], luz: [20000, 70000], uv: [3, 10], ph: [6, 7.5] },
 }
 
-const limpiarClave = (texto = '') => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+export const limpiarClave = (texto = '') => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 const redondear = (valor) => Math.round(valor * 10) / 10
 
 export function rangosPorDefecto(planta, sensores) {

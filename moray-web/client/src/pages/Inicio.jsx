@@ -13,7 +13,10 @@ import {
   TarjetaCentral,
 } from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
-import { crearAmbiente as guardarAmbiente, listarAmbientes, listarAvisos, renombrarCentral, eliminarCentral, renombrarAmbiente, eliminarAmbiente, editarMaceta } from '../services/api'
+import { IconosPropios } from '../components/atomos/iconosPropios'
+import { iconoUri } from '../services/fichas'
+import Plantas from './Plantas'
+import { crearAmbiente as guardarAmbiente, listarAmbientes, listarAvisos, renombrarCentral, eliminarCentral, renombrarAmbiente, eliminarAmbiente, editarMaceta, listarFichas, crearFicha, aplicarFicha } from '../services/api'
 import { leerSesion } from '../services/sesion'
 import Avisos from './Avisos'
 import DetalleCentral from './DetalleCentral'
@@ -43,6 +46,7 @@ const AMBIENTES = [
 const MENU_CON_SALIR = [
   { id: 'ambientes', texto: 'Ambientes' },
   { id: 'avisos', texto: 'Avisos' },
+  { id: 'plantas', texto: 'Plantas' },
   { id: 'salir', texto: 'Salir' },
 ]
 
@@ -91,6 +95,57 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
       clearInterval(intervalo)
     }
   }, [usuario])
+
+  const [fichas, setFichas] = useState([])
+  const [cargandoFichas, setCargandoFichas] = useState(Boolean(usuario))
+  const [errorFichas, setErrorFichas] = useState('')
+  const [abrirNuevaFicha, setAbrirNuevaFicha] = useState(false)
+
+  useEffect(() => {
+    let vigente = true
+    setFichas([])
+    setErrorFichas('')
+    const token = usuario ? leerSesion()?.token : null
+    if (!token) {
+      setCargandoFichas(false)
+      return () => {
+        vigente = false
+      }
+    }
+
+    setCargandoFichas(true)
+    listarFichas(token).then((resultado) => {
+      if (!vigente) return
+      if (resultado.ok) {
+        setFichas(resultado.fichas ?? [])
+      } else {
+        setErrorFichas(resultado.mensaje || 'No se pudieron cargar las fichas.')
+      }
+      setCargandoFichas(false)
+    })
+    return () => {
+      vigente = false
+    }
+  }, [usuario])
+
+  async function guardarFicha(datos) {
+    const token = usuario ? leerSesion()?.token : null
+    if (!token) {
+      return { ok: false, mensaje: 'Inicia sesión para crear una ficha.' }
+    }
+    const resultado = await crearFicha(datos, token)
+    if (resultado.ok) {
+      const respuesta = await listarFichas(token)
+      if (respuesta.ok) {
+        setFichas(respuesta.fichas ?? [])
+        setErrorFichas('')
+      }
+    }
+    return resultado
+  }
+
+  const iconos = Object.fromEntries(fichas.filter((ficha) => ficha.icono).map((ficha) => [ficha.id, iconoUri(ficha.icono)]))
+  const conIconos = (contenido) => <IconosPropios.Provider value={iconos}>{contenido}</IconosPropios.Provider>
 
   const menu = MENU_CON_SALIR.map((opcion) => opcion.id === 'avisos' ? { ...opcion, contador: avisos.length } : opcion)
 
@@ -245,12 +300,21 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
       return { ok: false, mensaje: 'No se encontró una sesión válida. Vuelve a ingresar.' }
     }
     const id = centralAbierta.central.id
-    const resultado = await editarMaceta(id, nombreAnterior, cambios, token)
+    const { ficha, ...datos } = cambios
+    if (ficha) {
+      const repetida = centralAbierta.central.macetas.some((maceta) => maceta.nombre !== nombreAnterior && maceta.nombre.toLowerCase() === datos.nombre.toLowerCase())
+      if (repetida) {
+        return { ok: false, mensaje: 'Ya hay una maceta con ese nombre en esta central.' }
+      }
+      const aplicada = await aplicarFicha(id, nombreAnterior, ficha, token)
+      if (!aplicada.ok) return aplicada
+    }
+    const resultado = await editarMaceta(id, nombreAnterior, datos, token)
     if (resultado.ok) {
       setAmbientesActuales((actuales) => actuales.map((ambiente) => ({
         ...ambiente,
         centrales: (ambiente.centrales ?? []).map((central) => central.id === id
-          ? { ...central, macetas: central.macetas.map((maceta) => maceta.nombre === nombreAnterior ? { ...maceta, ...cambios } : maceta) }
+          ? { ...central, macetas: central.macetas.map((maceta) => maceta.nombre === nombreAnterior ? { ...maceta, ...datos } : maceta) }
           : central),
       })))
     }
@@ -260,11 +324,28 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
   function elegirMenu(id) {
     if (id === 'ambientes') navegar('/')
     if (id === 'avisos') navegar('/avisos')
+    if (id === 'plantas') navegar('/plantas')
     if (id === 'salir') onSalir?.()
   }
 
+  if (matchPath('/plantas', pathname)) {
+    return conIconos(
+      <Plantas
+        fichas={fichas}
+        cargando={cargandoFichas}
+        error={errorFichas}
+        abrirNueva={abrirNuevaFicha}
+        menuOpciones={menu}
+        onMenu={elegirMenu}
+        alto={alto}
+        onCrear={guardarFicha}
+        onCerrarNueva={() => setAbrirNuevaFicha(false)}
+      />
+    )
+  }
+
   if (matchPath('/avisos', pathname)) {
-    return (
+    return conIconos(
       <Avisos
         avisos={avisos}
         cargando={cargandoAvisos}
@@ -279,7 +360,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
   }
 
   if (centralAbierta && macetaAbierta) {
-    return (
+    return conIconos(
       <DetalleMaceta
         ambiente={centralAbierta.ambiente}
         central={centralAbierta.central}
@@ -295,7 +376,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
   }
 
   if (centralAbierta) {
-    return (
+    return conIconos(
       <DetalleCentral
         ambiente={centralAbierta.ambiente}
         central={centralAbierta.central}
@@ -307,6 +388,11 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         onEliminar={usuario && centralAbierta.central.id ? eliminar : undefined}
         onEditarMaceta={usuario && centralAbierta.central.id ? cambiarMaceta : undefined}
         onAbrirMaceta={(maceta) => navegar(`${rutaCentral(centralAbierta.central)}/maceta/${encodeURIComponent(maceta.nombre)}`)}
+        fichas={fichas}
+        onNuevaFicha={usuario ? () => {
+          setAbrirNuevaFicha(true)
+          navegar('/plantas')
+        } : undefined}
       />
     )
   }
@@ -317,7 +403,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
       : 'Tu primera central ya está conectada'
     : 'Bienvenido a Moray'
 
-  return (
+  return conIconos(
     <>
       <PlantillaPanel
         menuActivo="ambientes"
