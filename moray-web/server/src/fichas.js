@@ -19,7 +19,9 @@ const BASE = [
   ['monstera', 'Monstera', 'Luz indirecta', 7, 'Planta tropical de interior con hojas grandes y agujeros. Luz suave y humedad.'],
   ['orquidea', 'Orquídea', 'Luz indirecta', 7, 'Planta de flor delicada. Aire húmedo, luz suave y raíces que no se encharcan.'],
   ['poto', 'Poto', 'Media sombra', 7, 'Planta colgante muy resistente para interiores. Aguanta poca luz y algún olvido.'],
+  ['sedum', 'Sedum', 'Sol', 14, 'Suculenta colgante de tallos largos con hojitas carnosas. Mucha luz y poco riego.'],
   ['suculenta', 'Suculenta', 'Sol', 10, 'Planta pequeña de hojas carnosas que guarda agua. Poco riego y mucha luz.'],
+  ['syngonium', 'Syngonium', 'Luz indirecta', 7, 'Planta trepadora de interior con hojas en forma de flecha. Luz suave y aire húmedo.'],
   ['tomate', 'Tomate', 'Sol', 2, 'Hortaliza con frutos. Sol fuerte, calor templado y tierra húmeda.'],
 ]
 

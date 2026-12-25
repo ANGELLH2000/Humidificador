@@ -25,6 +25,8 @@ export const POR_PLANTA = {
   tomate: { temperatura: [18, 27], humedad: [50, 75], suelo: [50, 80], luz: [15000, 60000], uv: [3, 9], ph: [6, 6.8] },
   fresa: { temperatura: [15, 26], humedad: [50, 75], suelo: [50, 75], luz: [10000, 40000], uv: [2, 8], ph: [5.5, 6.8] },
   girasol: { temperatura: [18, 30], humedad: [40, 70], suelo: [40, 70], luz: [20000, 70000], uv: [3, 10], ph: [6, 7.5] },
+  sedum: { temperatura: [18, 24], humedad: [30, 50], suelo: [10, 30], luz: [8000, 50000], uv: [2, 9], ph: [6, 7.5] },
+  syngonium: { temperatura: [18, 24], humedad: [50, 70], suelo: [30, 60], luz: [2000, 15000], uv: [0, 4], ph: [5.5, 6.5] },
 }
 
 export const limpiarClave = (texto = '') => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
