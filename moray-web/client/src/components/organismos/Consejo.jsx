@@ -28,6 +28,56 @@ function fraseDe({ estado, limite, actual, llegada }) {
   return <>Todavía no hay suficientes lecturas para pronosticar. El depósito está en <strong>{actual} %</strong>.</>
 }
 
+const MEDIDAS = [
+  { clave: 'temperatura', texto: 'Temperatura', unidad: ' °C' },
+  { clave: 'humedad', texto: 'Humedad del aire', unidad: ' %' },
+  { clave: 'suelo', texto: 'Suelo', unidad: ' %' },
+  { clave: 'agua', texto: 'Depósito', unidad: ' %' },
+  { clave: 'luz', texto: 'Luz', unidad: ' lux' },
+  { clave: 'uv', texto: 'Índice UV', unidad: '' },
+  { clave: 'ph', texto: 'pH', unidad: '' },
+]
+
+function Medidas({ lectura, rangos }) {
+  const filas = MEDIDAS.filter(({ clave }) => Number.isFinite(lectura?.[clave]) && rangos?.[clave])
+  if (!filas.length) return null
+  return (
+    <ul className={styles.medidas}>
+      {filas.map(({ clave, texto, unidad }) => {
+        const valor = lectura[clave]
+        const { min, max } = rangos[clave]
+        const estado = valor < min ? 'Bajo' : valor > max ? 'Alto' : 'Bien'
+        return (
+          <li key={clave}>
+            <span>{texto}<small>Ideal de {min} a {max}{unidad}</small></span>
+            <strong>{valor}{unidad}</strong>
+            <em className={estado === 'Bien' ? styles.bien : styles.mal}>{estado}</em>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function Semana({ resumen }) {
+  const filas = MEDIDAS.flatMap((medida) => {
+    const dato = resumen?.find((item) => item.clave === medida.clave)
+    return dato ? [{ ...medida, ...dato }] : []
+  })
+  if (!filas.length) return null
+  return (
+    <ul className={styles.medidas}>
+      {filas.map(({ clave, texto, unidad, min, max, promedio, bien }) => (
+        <li key={clave}>
+          <span>{texto}<small>Promedio {promedio}{unidad}</small></span>
+          <strong>{min} a {max}{unidad}</strong>
+          <em className={bien >= 85 ? styles.bien : styles.mal}>{bien} % bien</em>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function Trazo({ puntos, limite, actual, llegada }) {
   const inicio = new Date(puntos[0].fecha).getTime()
   const ultimo = new Date(puntos.at(-1).fecha).getTime()
@@ -49,7 +99,7 @@ function Trazo({ puntos, limite, actual, llegada }) {
   )
 }
 
-export default function Consejo({ centralId, maceta, token, version }) {
+export default function Consejo({ centralId, maceta, token, version, lectura, rangos }) {
   const [periodo, setPeriodo] = useState('hoy')
   const [respuestas, setRespuestas] = useState({})
   const [fallo, setFallo] = useState(false)
@@ -89,23 +139,30 @@ export default function Consejo({ centralId, maceta, token, version }) {
             ))}
           </div>
         </header>
-        <p className={styles.texto} aria-live="polite">
+        <p className={`${styles.texto} ${styles.principal}`} aria-live="polite">
           {actual ? actual.recomendacion.texto : fallo ? 'No se pudo preparar la recomendación.' : 'Preparando la recomendación...'}
         </p>
         {actual && (
-          <p className={styles.nota}>
+          <p className={`${styles.nota} ${styles.pie}`}>
             {actual.recomendacion.conIA ? 'Escrita con IA a partir de tus lecturas.' : 'Calculada a partir de tus lecturas.'} Los riegos los siguen decidiendo tus reglas.
+            {periodo === 'hoy' && ' Si pasan 30 minutos sin lecturas, el pronóstico se detiene y la recomendación avisa que usa la última.'}
           </p>
         )}
       </section>
-      {pronostico && (
+      <div className={styles.lado}>
+        {pronostico && (
+          <section className={styles.tarjeta}>
+            <header className={styles.cabecera}><h2>Pronóstico</h2></header>
+            <p className={styles.texto}>{fraseDe(pronostico)}</p>
+            {pronostico.puntos.length > 1 && <Trazo {...pronostico} />}
+            {pronostico.puntos.length > 1 && <p className={styles.nota}>{pronostico.llegada ? 'Línea entera: lo medido. Punteada: lo que se espera.' : 'Línea entera: lo medido.'}</p>}
+          </section>
+        )}
         <section className={styles.tarjeta}>
-          <header className={styles.cabecera}><h2>Pronóstico</h2></header>
-          <p className={styles.texto}>{fraseDe(pronostico)}</p>
-          {pronostico.puntos.length > 1 && <Trazo {...pronostico} />}
-          {pronostico.puntos.length > 1 && <p className={styles.nota}>{pronostico.llegada ? 'Línea entera: lo medido. Punteada: lo que se espera.' : 'Línea entera: lo medido.'}</p>}
+          <header className={styles.cabecera}><h2>{periodo === 'hoy' ? 'Cómo está ahora' : 'En la semana'}</h2></header>
+          {periodo === 'hoy' ? <Medidas lectura={lectura} rangos={rangos} /> : <Semana resumen={actual?.recomendacion.semana} />}
         </section>
-      )}
+      </div>
     </div>
   )
 }

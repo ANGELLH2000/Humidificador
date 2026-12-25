@@ -1,8 +1,8 @@
 import { cuidadosDe, limpiarClave, reglaPorDefecto } from '../cuidados.js'
 import { limiteAgua } from '../avisos.js'
-import { pronosticoDe, recomendacionDe } from '../consejo.js'
+import { pronosticoDe, recomendacionDe, resumenSemana } from '../consejo.js'
 import { fichasDe } from '../fichas.js'
-import { RANGOS, agruparLecturas } from '../historial.js'
+import { RANGOS } from '../historial.js'
 import { redactarConIA } from '../ia.js'
 import { macetaDelUsuario } from './centralesController.js'
 
@@ -19,10 +19,12 @@ export async function obtenerConsejo(req, res) {
     .find({ centralId, maceta: maceta.nombre, fecha: { $gte: new Date(Date.now() - rango.horas * 3600000) } }, { projection: { _id: 0, centralId: 0, maceta: 0 } })
     .sort({ fecha: 1 })
     .toArray()
-  const lecturas = periodo === 'semana' ? agruparLecturas(crudas, rango.minutos) : crudas
+  const lecturas = crudas
+  const clave = limpiarClave(maceta.planta ?? '')
+  const ficha = (await fichasDe(db, req.usuario.id)).find((item) => item.id === clave)
   const { rangos, actuadores } = cuidadosDe(maceta, sensores)
   const pronostico = periodo === 'semana' ? null : pronosticoDe(crudas, limiteAgua(actuadores))
-  const base = recomendacionDe({ nombre: maceta.nombre, lecturas, rangos, periodo })
+  const base = recomendacionDe({ nombre: maceta.nombre, lecturas, rangos, periodo, ficha })
   const ia = lecturas.length
     ? await redactarConIA(`${centralId}|${maceta.nombre}|${periodo}|${JSON.stringify(rangos)}|${base.replace(/\d+(\.\d+)?/g, '')}`, {
       planta: maceta.planta,
@@ -31,7 +33,8 @@ export async function obtenerConsejo(req, res) {
       resumen: recomendacionDe({ nombre: 'la planta', lecturas, rangos, periodo }),
     })
     : null
-  res.json({ ok: true, periodo, pronostico, recomendacion: { texto: ia ?? base, conIA: Boolean(ia) } })
+  const semana = periodo === 'semana' ? resumenSemana(lecturas, rangos) : null
+  res.json({ ok: true, periodo, pronostico, recomendacion: { texto: ia ?? base, conIA: Boolean(ia), semana } })
 }
 
 export async function aplicarFicha(req, res) {

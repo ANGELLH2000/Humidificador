@@ -76,7 +76,14 @@ function fueraDeRango(sensor, valor, rango) {
   return null
 }
 
-function deHoy(nombre, lecturas, rangos) {
+function sobreLaPlanta(ficha) {
+  if (!ficha) return ''
+  const descripcion = ficha.descripcion || `Le conviene ${ficha.luz.toLowerCase()}.`
+  const riego = ficha.riego === 1 ? 'cada día' : `cada ${ficha.riego} días`
+  return `Sobre ${ficha.nombre}: ${descripcion} Se riega ${riego}.`
+}
+
+function deHoy(nombre, lecturas, rangos, ficha) {
   const ultima = lecturas.at(-1)
   const malos = []
   const buenos = []
@@ -94,6 +101,10 @@ function deHoy(nombre, lecturas, rangos) {
   } else {
     const detalle = malos.map(({ sensor, lado, valor }) => `${PROBLEMAS[sensor][lado][0]} (${redondear(valor)}${UNIDADES[sensor]})`)
     frases.push(`En ${nombre}, ${unir(detalle)}.`)
+    for (const { sensor } of malos) {
+      const { min, max } = rangos[sensor]
+      frases.push(`Para ${ARTICULOS[sensor]}, lo ideal es de ${min} a ${max}${UNIDADES[sensor]}.`)
+    }
     frases.push(`${mayuscula(unir(malos.map(({ sensor, lado }) => PROBLEMAS[sensor][lado][1])))}.`)
   }
 
@@ -105,10 +116,46 @@ function deHoy(nombre, lecturas, rangos) {
     const cambio = promedio(despues.map((l) => l.humedad)) - promedio(antes.map((l) => l.humedad))
     if (cambio <= -5) frases.push('El aire se ha ido secando en las últimas horas, así que conviene vigilarlo.')
   }
-  return frases.join(' ')
+  if (malos.length && buenos.length) {
+    frases.push(`${mayuscula(unir(buenos.map((sensor) => ARTICULOS[sensor])))} ${buenos.length > 1 ? 'están' : 'está'} dentro de su rango.`)
+  }
+  const planta = [sobreLaPlanta(ficha)]
+  if (!malos.length) planta.push('Hoy no hace falta cambiar nada: deja la maceta donde está y sigue con su riego.')
+  const agua = ultima.agua
+  if (Number.isFinite(agua) && rangos.agua && agua >= rangos.agua.min && agua - rangos.agua.min <= 15) {
+    planta.push(`Al depósito le queda poco margen sobre el mínimo de ${rangos.agua.min} %, así que conviene rellenarlo pronto.`)
+  }
+  return [frases.join(' '), planta.filter(Boolean).join(' '), resumenDelDia(lecturas, rangos)].filter(Boolean).join('\n\n')
 }
 
-function deLaSemana(nombre, lecturas, rangos) {
+function resumenDelDia(lecturas, rangos) {
+  const tramos = []
+  const fuera = []
+  for (const sensor of ['temperatura', 'humedad', 'suelo']) {
+    const valores = conValor(lecturas, sensor).map((lectura) => lectura[sensor])
+    if (valores.length < 2) continue
+    tramos.push(`${ARTICULOS[sensor]} entre ${redondear(Math.min(...valores))} y ${redondear(Math.max(...valores))}${UNIDADES[sensor]}`)
+    const parte = Math.round(100 * valores.filter((valor) => fueraDeRango(sensor, valor, rangos[sensor])).length / valores.length)
+    if (parte >= 5) fuera.push(`${ARTICULOS[sensor]} el ${parte} % del tiempo`)
+  }
+  if (!tramos.length) return ''
+  const salida = fuera.length ? `Se salió de su rango ${unir(fuera)}.` : 'Todo se mantuvo en su rango.'
+  return `En las últimas 24 horas se midió ${unir(tramos)}. ${salida}`
+}
+
+const diaDe = (fecha) => new Date(fecha).toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', timeZone: 'America/Lima' })
+
+export function resumenSemana(lecturas, rangos) {
+  return SENSORES.flatMap((clave) => {
+    const valores = conValor(lecturas, clave).map((lectura) => lectura[clave])
+    const rango = rangos[clave]
+    if (!valores.length || !rango) return []
+    const fuera = valores.filter((valor) => fueraDeRango(clave, valor, rango)).length / valores.length
+    return [{ clave, min: redondear(Math.min(...valores)), max: redondear(Math.max(...valores)), promedio: redondear(promedio(valores)), bien: Math.round(100 * (1 - fuera)) }]
+  })
+}
+
+function problemasDe(lecturas, rangos) {
   const problemas = []
   for (const sensor of SENSORES) {
     if (sensor === 'luz' || sensor === 'uv' || !rangos[sensor]) continue
@@ -119,24 +166,49 @@ function deLaSemana(nombre, lecturas, rangos) {
       if (parte >= 0.15) problemas.push({ sensor, lado, parte })
     }
   }
-  const dias = new Set(lecturas.map((l) => new Date(l.fecha).toISOString().slice(0, 10))).size
-  const cuanto = dias >= 6 ? 'Esta semana' : `Con ${dias === 1 ? 'un día' : `${dias} días`} de lecturas`
-  if (!problemas.length) return `${cuanto}, ${nombre} se mantuvo casi siempre dentro de sus rangos. Sigue igual con sus cuidados.`
-  problemas.sort((a, b) => b.parte - a.parte)
-  const principales = problemas.slice(0, 2)
-  const detalle = principales.map(({ sensor, lado, parte }) => `${PROBLEMAS[sensor][lado][0]} el ${Math.round(parte * 100)} % del tiempo`)
-  const consejo = principales.map(({ sensor, lado }) => PROBLEMAS[sensor][lado][1].replace(' hoy', ''))
-  return `${cuanto}, en ${nombre} ${unir(detalle)}. Para mejorar: ${unir(consejo)}.`
+  return problemas.sort((a, b) => b.parte - a.parte)
 }
 
-export function recomendacionDe({ nombre, lecturas, rangos, periodo, ahora = new Date() }) {
+function diaPorDia(lecturas, rangos) {
+  const dias = new Map()
+  for (const lectura of lecturas) {
+    const dia = diaDe(lectura.fecha)
+    if (!dias.has(dia)) dias.set(dia, [])
+    dias.get(dia).push(lectura)
+  }
+  return [...dias].map(([dia, datos]) => {
+    const detalle = problemasDe(datos, rangos).map(({ sensor, lado, parte }) => `${PROBLEMAS[sensor][lado][0]} el ${Math.round(parte * 100)} % del tiempo`)
+    return `${mayuscula(dia.replace(',', ''))}: ${detalle.length ? unir(detalle) : 'casi todo en su rango'}.`
+  }).join('\n')
+}
+
+function recargasDe(lecturas) {
+  const agua = conValor(lecturas, 'agua')
+  if (!agua.length) return ''
+  const veces = agua.filter((lectura, i) => i && lectura.agua - agua[i - 1].agua > SALTO_RECARGA).length
+  if (!veces) return `El depósito no se rellenó y terminó en ${redondear(agua.at(-1).agua)} %.`
+  return `El depósito se rellenó ${veces === 1 ? 'una vez' : `${veces} veces`} y terminó en ${redondear(agua.at(-1).agua)} %.`
+}
+
+function deLaSemana(nombre, lecturas, rangos, ficha) {
+  const problemas = problemasDe(lecturas, rangos)
+  const dias = new Set(lecturas.map((l) => diaDe(l.fecha))).size
+  const cuanto = dias >= 6 ? 'Esta semana' : `Con ${dias === 1 ? 'un día' : `${dias} días`} de lecturas`
+  const principales = problemas.slice(0, 2)
+  const general = principales.length
+    ? `${cuanto}, en ${nombre} ${unir(principales.map(({ sensor, lado, parte }) => `${PROBLEMAS[sensor][lado][0]} el ${Math.round(parte * 100)} % del tiempo`))}. Para mejorar: ${unir(principales.map(({ sensor, lado }) => PROBLEMAS[sensor][lado][1].replace(' hoy', '')))}.`
+    : `${cuanto}, ${nombre} se mantuvo casi siempre dentro de sus rangos. Sigue igual con sus cuidados.`
+  return [general, sobreLaPlanta(ficha), recargasDe(lecturas), diaPorDia(lecturas, rangos)].filter(Boolean).join('\n\n')
+}
+
+export function recomendacionDe({ nombre, lecturas, rangos, periodo, ficha, ahora = new Date() }) {
   if (!lecturas.length) {
     return periodo === 'semana'
       ? 'Todavía no hay lecturas de esta semana.'
       : 'Todavía no hay lecturas de las últimas 24 horas. Revisa que la central esté conectada.'
   }
-  if (periodo === 'semana') return deLaSemana(nombre, lecturas, rangos)
-  const texto = deHoy(nombre, lecturas, rangos)
+  if (periodo === 'semana') return deLaSemana(nombre, lecturas, rangos, ficha)
+  const texto = deHoy(nombre, lecturas, rangos, ficha)
   const atrasada = ahora - new Date(lecturas.at(-1).fecha) > SIN_LECTURAS
   return atrasada ? `La central no envía datos hace un rato. Esto es de su última lectura. ${texto}` : texto
 }

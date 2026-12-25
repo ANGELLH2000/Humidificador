@@ -359,7 +359,7 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
                 })}
               </section>
             )}
-            {central?.id && token && <Consejo centralId={central.id} maceta={maceta.nombre} token={token} version={JSON.stringify(cuidados?.rangos ?? null)} />}
+            {central?.id && token && <Consejo centralId={central.id} maceta={maceta.nombre} token={token} version={JSON.stringify(cuidados?.rangos ?? null)} lectura={ultima} rangos={cuidados?.rangos} />}
             <div className={styles.historialCabecera}>
               <h2>Historial</h2>
               {central?.id && (

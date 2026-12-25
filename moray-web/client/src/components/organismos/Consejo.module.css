@@ -1,5 +1,7 @@
 .consejo { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .doble { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lado { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.lado > :last-child { flex: 1; }
 .tarjeta { min-width: 0; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); }
 .cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .cabecera h2 { margin: 0; color: var(--moray-tinta); font: 600 20px/1.25 var(--moray-letra-titulo); }
@@ -8,6 +10,15 @@
 .periodos button:focus-visible { outline: 3px solid var(--moray-dato); outline-offset: 1px; }
 .periodos button.activo { background: var(--moray-verde); color: var(--moray-blanco); }
 .texto { margin: 0; color: var(--moray-tinta); font-size: 16px; line-height: 1.55; }
+.principal { font-size: 18px; line-height: 1.55; white-space: pre-line; }
+.medidas { margin: 0; padding: 0; list-style: none; }
+.medidas li { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(56px, auto); align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--moray-linea); color: var(--moray-tinta); font-size: 16px; }
+.medidas span { display: grid; }
+.medidas small { color: var(--moray-gris); font-size: 12px; }
+.medidas em { justify-self: end; font-style: normal; font-weight: 600; font-size: 14px; }
+.bien { color: var(--moray-verde); }
+.mal { color: var(--moray-atencion-tinta); }
+.pie { margin-top: auto; }
 .nota { margin: 0; color: var(--moray-gris); font-size: 12px; }
 .trazo { display: block; width: 100%; height: auto; }
 .trazo text { fill: var(--moray-gris); font-family: var(--moray-letra-texto); font-size: 11px; }
