@@ -1,22 +1,8 @@
 import { useState } from 'react'
 import { Boton, Campo, IconoMaceta } from '../atomos'
 import Ventana from './Ventana'
+import { PLANTAS } from './plantasOpciones'
 import styles from './FormularioMaceta.module.css'
-
-const PLANTAS = [
-  { nombre: 'Albahaca', planta: 'albahaca' },
-  { nombre: 'Aloe', planta: 'aloe' },
-  { nombre: 'Cactus', planta: 'cactus' },
-  { nombre: 'Fresa', planta: 'fresa' },
-  { nombre: 'Genérica', planta: 'generica' },
-  { nombre: 'Girasol', planta: 'girasol' },
-  { nombre: 'Helecho', planta: 'helecho' },
-  { nombre: 'Monstera', planta: 'monstera' },
-  { nombre: 'Orquídea', planta: 'orquidea' },
-  { nombre: 'Poto', planta: 'poto' },
-  { nombre: 'Suculenta', planta: 'suculenta' },
-  { nombre: 'Tomate', planta: 'tomate' },
-]
 
 export default function FormularioMaceta({ onClose }) {
   const [plantaElegida, setPlantaElegida] = useState('helecho')

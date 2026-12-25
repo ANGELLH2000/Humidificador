@@ -9,7 +9,7 @@ function horaLocal(fecha) {
   return valor.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
 }
 
-export default function TarjetaMaceta({ maceta, onAbrir }) {
+export default function TarjetaMaceta({ maceta, onAbrir, onEditar }) {
   const necesitaAlgo = maceta.estado === 'atencion' || maceta.estado === 'problema'
   const estado = necesitaAlgo ? 'Necesita algo' : 'Bien'
   const notas = (maceta.notas ?? [maceta.nota]).filter(Boolean)
@@ -63,6 +63,19 @@ export default function TarjetaMaceta({ maceta, onAbrir }) {
           <h2>{maceta.nombre}</h2>
           <span className={`${styles.estado} ${necesitaAlgo ? styles.estadoAtencion : ''}`}>{estado}</span>
         </div>
+        {onEditar && (
+          <button
+            type="button"
+            className={styles.editar}
+            aria-label={`Editar ${maceta.nombre}`}
+            onClick={(evento) => {
+              evento.stopPropagation()
+              onEditar()
+            }}
+          >
+            Editar
+          </button>
+        )}
       </div>
       {maceta.conectado && <p className={styles.conectado}>{maceta.conectado}</p>}
       <dl className={styles.lecturas}>

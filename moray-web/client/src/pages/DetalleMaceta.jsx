@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
-import { IconoMaceta } from '../components/atomos'
+import { Boton, IconoMaceta } from '../components/atomos'
 import { PlantillaPanel } from '../components/plantillas'
-import { listarLecturasMaceta } from '../services/api'
+import { listarLecturasMaceta, listarTodasLasLecturas } from '../services/api'
 import { adicionalesDe, SENSORES, valoresDe } from '../components/moleculas/sensores'
 import styles from './DetalleMaceta.module.css'
+import { agrupar, trazarCurva } from './curva'
+import useTransicion from './useTransicion'
+import { descargarCsv } from './exportar'
 
 const ANCHO = 640
 const ALTO = 260
@@ -24,11 +27,10 @@ function horaLocal(fecha, segundos = false) {
 
 function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
   const sensor = SENSORES[clave]
-  const puntos = lecturas.flatMap((lectura, indice) => {
+  const puntos = agrupar(lecturas.flatMap((lectura, indice) => {
     const valor = valoresDe(lectura).find((medicion) => medicion.clave === clave)
     return valor ? [{ valor: valor.valor, fecha: lectura.fecha, indice }] : []
-  })
-  if (!puntos.length) return null
+  }))
 
   const valores = puntos.map((punto) => punto.valor)
   const minimo = Math.min(...valores)
@@ -43,13 +45,16 @@ function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
     const y = ABAJO - ((punto.valor - bajo) / (alto - bajo)) * (ABAJO - ARRIBA)
     return { ...punto, x, y }
   })
+  const animadas = useTransicion(posiciones)
+  if (!puntos.length) return null
+  const pocos = posiciones.length <= 30
   const divisiones = [0, 0.5, 1].map((fraccion) => ({
     y: ABAJO - fraccion * (ABAJO - ARRIBA),
     valor: bajo + fraccion * (alto - bajo),
   }))
   const marcas = [...new Set([0, Math.floor((puntos.length - 1) / 2), puntos.length - 1])]
-  const activo = puntoActivo?.clave === clave ? posiciones.find((punto) => punto.indice === puntoActivo.indice) : null
-  const textoActivo = activo ? `${sensor.etiqueta}: ${activo.valor}${sensor.unidad} · ${horaLocal(activo.fecha)}` : ''
+  const activo = puntoActivo?.clave === clave ? animadas.find((punto) => punto.indice === puntoActivo.indice) : null
+  const textoActivo = activo ? `${sensor.etiqueta}: ${activo.valor}${sensor.unidad} · ${horaLocal(activo.fecha)}${activo.promedio ? ' (promedio)' : ''}` : ''
   const anchoTooltip = Math.min(350, Math.max(150, textoActivo.length * 6 + 18))
   const xTooltip = activo ? Math.max(IZQUIERDA + anchoTooltip / 2, Math.min(DERECHA - anchoTooltip / 2, activo.x)) : 0
   const yTooltip = activo ? Math.max(ARRIBA + 32, activo.y - 12) : 0
@@ -73,15 +78,15 @@ function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
             const punto = posiciones[indice]
             return <text key={indice} x={punto.x} y={ALTO - 12} textAnchor="middle" className={styles.etiquetaEje}>{horaLocal(punto.fecha)}</text>
           })}
-          {posiciones.length > 1 && <polyline points={posiciones.map((punto) => `${punto.x},${punto.y}`).join(' ')} className={styles.linea} />}
+          {posiciones.length > 1 && <path d={trazarCurva(animadas)} pathLength="1" className={styles.linea} />}
           {activo && (
             <g className={styles.tooltip} transform={`translate(${xTooltip} ${yTooltip})`} pointerEvents="none">
               <rect x={-anchoTooltip / 2} y="-29" width={anchoTooltip} height="24" rx="6" />
               <text x="0" y="-13" textAnchor="middle">{textoActivo}</text>
             </g>
           )}
-          {posiciones.map((punto) => (
-            <g key={`${punto.fecha}-${punto.indice}`}>
+          {animadas.map((punto) => (
+            <g key={punto.indice}>
               <circle
                 cx={punto.x}
                 cy={punto.y}
@@ -97,7 +102,9 @@ function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
               >
                 <title>{`${sensor.etiqueta}: ${punto.valor}${sensor.unidad} · ${horaLocal(punto.fecha)}`}</title>
               </circle>
-              <circle cx={punto.x} cy={punto.y} r={puntoActivo?.clave === clave && puntoActivo.indice === punto.indice ? 7 : 5} className={styles.punto} pointerEvents="none" />
+              {(pocos || activo?.indice === punto.indice) && (
+                <circle cx={punto.x} cy={punto.y} r={activo?.indice === punto.indice ? 7 : 5} className={styles.punto} pointerEvents="none" />
+              )}
             </g>
           ))}
         </svg>
@@ -148,6 +155,21 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
     }
   }, [central?.id, maceta.id, maceta.nombre, token])
 
+  const [descargando, setDescargando] = useState(false)
+  const [errorDescarga, setErrorDescarga] = useState('')
+
+  async function descargar() {
+    setDescargando(true)
+    setErrorDescarga('')
+    const respuesta = central?.id ? await listarTodasLasLecturas(central.id, maceta.nombre, token) : { ok: true, lecturas }
+    setDescargando(false)
+    if (respuesta.ok) {
+      descargarCsv(maceta.nombre, respuesta.lecturas ?? [])
+    } else {
+      setErrorDescarga(respuesta.mensaje || 'No se pudieron descargar los datos.')
+    }
+  }
+
   const ultima = lecturas.at(-1)
   const mediciones = ultima ? valoresDe(ultima) : []
   const adicionales = ultima ? adicionalesDe(ultima) : 0
@@ -171,7 +193,13 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
           <div className={styles.encabezadoTexto}>
             <h1>{maceta.nombre}</h1>
             <p>{cargando ? 'Cargando mediciones...' : ultima ? `Última medición: ${horaLocal(ultima.fecha)}` : error ? 'Mediciones no disponibles' : 'Sin mediciones todavía'}</p>
+            {errorDescarga && <p className={styles.errorDescarga} role="alert">{errorDescarga}</p>}
           </div>
+          {lecturas.length > 0 && (
+            <div className={styles.descarga}>
+              <Boton variante="secundario" onClick={descargar} disabled={descargando}>{descargando ? 'Preparando…' : 'Descargar datos'}</Boton>
+            </div>
+          )}
         </header>
 
         {cargando ? (

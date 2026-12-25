@@ -57,6 +57,12 @@ export const renombrarCentral = (id, nombre, token) =>
 export const eliminarCentral = (id, token) =>
   pedir(`/api/centrales/${encodeURIComponent(id)}`, { metodo: 'DELETE', token })
 
+export const editarMaceta = (centralId, nombre, datos, token) =>
+  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}`, { metodo: 'PATCH', datos, token })
+
+export const listarTodasLasLecturas = (centralId, nombre, token) =>
+  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/lecturas?todo=1`, { token })
+
 export const generarCodigo = (token) => pedir('/api/dispositivos/codigo', { metodo: 'POST', token })
 
 export const listarLecturasMaceta = (centralId, nombre, token) =>

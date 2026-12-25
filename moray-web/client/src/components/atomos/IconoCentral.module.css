@@ -1,0 +1,31 @@
+.icono .robot { overflow: visible; }
+.antenaIzquierda, .antenaDerecha, .ojos { transform-box: view-box; }
+.antenaIzquierda { transform-origin: 9px 7px; }
+.antenaDerecha { transform-origin: 15px 7px; }
+.ojos { transform-origin: 12px 12px; }
+
+.icono:hover .robot, [data-robot]:hover .robot { animation: asentir 0.9s ease-in-out infinite; }
+.icono:hover .antenaIzquierda, [data-robot]:hover .antenaIzquierda { animation: antena 0.9s ease-in-out infinite; }
+.icono:hover .antenaDerecha, [data-robot]:hover .antenaDerecha { animation: antena 0.9s ease-in-out infinite reverse; }
+.icono:hover .ojos, [data-robot]:hover .ojos { animation: parpadear 1.8s ease-in-out infinite; }
+
+@keyframes asentir {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-1px) rotate(-6deg); }
+  75% { transform: translateY(-1px) rotate(6deg); }
+}
+@keyframes antena {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-20deg); }
+}
+@keyframes parpadear {
+  0%, 40%, 52%, 100% { transform: scaleY(1); }
+  46% { transform: scaleY(0.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .icono:hover .robot, [data-robot]:hover .robot,
+  .icono:hover .antenaIzquierda, [data-robot]:hover .antenaIzquierda,
+  .icono:hover .antenaDerecha, [data-robot]:hover .antenaDerecha,
+  .icono:hover .ojos, [data-robot]:hover .ojos { animation: none; }
+}

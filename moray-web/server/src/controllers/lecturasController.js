@@ -16,14 +16,14 @@ export async function recibirLectura(req, res) {
 
   const db = obtenerDB()
   const fecha = new Date()
-  const central = await db.collection('centrales').findOneAndUpdate(
-    { _id: new ObjectId(centralId), claveHash: resumir(clave), 'macetas.nombre': maceta },
-    { $set: { ultimaConexion: fecha } },
-  )
-  if (!central) {
+  const centrales = db.collection('centrales')
+  const central = await centrales.findOne({ _id: new ObjectId(centralId), claveHash: resumir(clave) })
+  const registrada = central?.macetas?.find((item) => (item.enEquipo ?? item.nombre) === maceta)
+  if (!registrada) {
     return res.status(401).json({ ok: false, mensaje: 'Central no reconocida.' })
   }
+  await centrales.updateOne({ _id: central._id }, { $set: { ultimaConexion: fecha } })
 
-  await db.collection('lecturas').insertOne({ centralId: central._id, maceta, ...valores, fecha })
+  await db.collection('lecturas').insertOne({ centralId: central._id, maceta: registrada.nombre, ...valores, fecha })
   res.status(201).json({ ok: true })
 }

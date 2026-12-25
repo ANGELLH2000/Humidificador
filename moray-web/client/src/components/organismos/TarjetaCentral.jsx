@@ -20,7 +20,7 @@ export default function TarjetaCentral({ nombre, minutos = 0, macetas = [], onEn
   const lista = macetas.slice(0, MAX_MACETAS)
   const [textoResumen, estado] = resumen(lista)
   return (
-    <article className={`${styles.tarjeta} ${onEntrar ? styles.clicable : ''}`} onClick={onEntrar}>
+    <article className={`${styles.tarjeta} ${onEntrar ? styles.clicable : ''}`} onClick={onEntrar} data-robot>
       <EncabezadoCentral nombre={nombre} minutos={minutos} macetas={lista.length} />
       <div className={styles.lugares}>
         {Array.from({ length: MAX_MACETAS }, (_, i) => {

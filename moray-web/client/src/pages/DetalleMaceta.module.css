@@ -8,6 +8,8 @@
 .encabezadoTexto { min-width: 0; }
 .encabezadoTexto h1 { margin: 0 0 4px; overflow-wrap: anywhere; color: var(--moray-verde); font: 600 clamp(25px, 3vw, 34px)/1.15 var(--moray-letra-titulo); }
 .encabezadoTexto p { margin: 0; color: var(--moray-gris); font-size: 14px; }
+.descarga { margin-left: auto; flex: none; }
+.encabezadoTexto p.errorDescarga { color: var(--moray-problema); }
 .actuales { min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 12px; }
 .medicionActual { min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 4px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); }
 .medicionActual span { color: var(--moray-gris); font-size: 13px; }
@@ -22,10 +24,20 @@
 .eje { stroke: var(--moray-borde); stroke-width: 1; }
 .etiquetaEje { fill: var(--moray-gris); font-family: var(--moray-letra-texto); font-size: 11px; }
 .tituloEje { fill: var(--moray-gris); font-family: var(--moray-letra-texto); font-size: 11px; }
-.linea { fill: none; stroke: var(--moray-verde); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.linea { fill: none; stroke: var(--moray-verde); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: dibujar 1.2s ease-out; }
 .hitBox { fill: transparent; stroke: transparent; cursor: pointer; }
 .hitBox:focus-visible { fill: var(--moray-blanco); stroke: var(--moray-verde); stroke-width: 2; outline: none; }
-.punto { fill: var(--moray-dato); stroke: var(--moray-blanco); stroke-width: 2; }
+.punto { fill: var(--moray-dato); stroke: var(--moray-blanco); stroke-width: 2; animation: aparecer 0.6s ease 0.7s backwards; }
+@keyframes dibujar {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes aparecer {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linea, .punto { animation: none; }
+}
 .tooltip rect { fill: var(--moray-verde); }
 .tooltip text { fill: var(--moray-blanco); font-family: var(--moray-letra-texto); font-size: 11px; }
 .estadoCarga, .estadoError, .sinMediciones { margin: 0; padding: 18px; border-radius: var(--moray-radio-grande); background: var(--moray-blanco); color: var(--moray-gris); }
@@ -37,7 +49,9 @@
 
 @media (max-width: 640px) {
   .detalle { gap: 14px; }
-  .cabecera { padding: 16px; }
+  .cabecera { padding: 16px; flex-wrap: wrap; }
+  .descarga { margin-left: 0; width: 100%; }
+  .descarga button { width: 100%; }
   .icono { width: 60px; height: 60px; flex-basis: 60px; }
   .svg { height: 210px; }
 }

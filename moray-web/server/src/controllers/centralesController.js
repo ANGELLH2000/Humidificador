@@ -33,7 +33,7 @@ export async function listarLecturasMaceta(req, res) {
   const lecturas = await db.collection('lecturas')
     .find({ centralId, maceta: nombre })
     .sort({ fecha: -1, _id: -1 })
-    .limit(500)
+    .limit(req.query.todo === '1' ? 0 : 500)
     .toArray()
 
   const lecturasPublicas = lecturas.reverse().map((lectura) => {
@@ -96,6 +96,39 @@ export async function renombrarCentral(req, res) {
   }
 
   res.json({ ok: true, central: { id, nombre } })
+}
+
+export async function editarMaceta(req, res) {
+  const { id, nombre: anterior } = req.params
+  const nombre = typeof req.body?.nombre === 'string' ? req.body.nombre.trim() : ''
+  const planta = typeof req.body?.planta === 'string' ? req.body.planta : ''
+  if (nombre.length < 1 || nombre.length > 12 || planta.length < 1 || planta.length > 20) {
+    return res.status(400).json({ ok: false, mensaje: 'El nombre debe tener entre 1 y 12 caracteres y la planta ser válida.' })
+  }
+  if (!ObjectId.isValid(id)) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o la maceta.' })
+  }
+
+  const db = obtenerDB()
+  const centralId = new ObjectId(id)
+  const central = await db.collection('centrales').findOne({ _id: centralId, usuarioId: req.usuario.id })
+  const indice = central?.macetas?.findIndex((maceta) => maceta.nombre === anterior) ?? -1
+  if (indice < 0) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o la maceta.' })
+  }
+  if (central.macetas.some((maceta, i) => i !== indice && maceta.nombre.toLowerCase() === nombre.toLowerCase())) {
+    return res.status(409).json({ ok: false, mensaje: 'Ya hay una maceta con ese nombre en esta central.' })
+  }
+
+  const enEquipo = central.macetas[indice].enEquipo ?? anterior
+  await db.collection('centrales').updateOne(
+    { _id: centralId },
+    { $set: { [`macetas.${indice}.nombre`]: nombre, [`macetas.${indice}.planta`]: planta, [`macetas.${indice}.enEquipo`]: enEquipo } },
+  )
+  if (nombre !== anterior) {
+    await db.collection('lecturas').updateMany({ centralId, maceta: anterior }, { $set: { maceta: nombre } })
+  }
+  res.json({ ok: true, maceta: { nombre, planta } })
 }
 
 export async function eliminarCentral(req, res) {

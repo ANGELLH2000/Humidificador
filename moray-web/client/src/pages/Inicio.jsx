@@ -12,7 +12,7 @@ import {
   TarjetaCentral,
 } from '../components/organismos'
 import { PlantillaPanel } from '../components/plantillas'
-import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral, eliminarCentral, renombrarAmbiente, eliminarAmbiente } from '../services/api'
+import { crearAmbiente as guardarAmbiente, listarAmbientes, renombrarCentral, eliminarCentral, renombrarAmbiente, eliminarAmbiente, editarMaceta } from '../services/api'
 import { leerSesion } from '../services/sesion'
 import DetalleCentral from './DetalleCentral'
 import DetalleMaceta from './DetalleMaceta'
@@ -199,6 +199,24 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
     return resultado
   }
 
+  async function cambiarMaceta(nombreAnterior, cambios) {
+    const token = leerSesion()?.token
+    if (!token) {
+      return { ok: false, mensaje: 'No se encontró una sesión válida. Vuelve a ingresar.' }
+    }
+    const id = centralAbierta.central.id
+    const resultado = await editarMaceta(id, nombreAnterior, cambios, token)
+    if (resultado.ok) {
+      setAmbientesActuales((actuales) => actuales.map((ambiente) => ({
+        ...ambiente,
+        centrales: (ambiente.centrales ?? []).map((central) => central.id === id
+          ? { ...central, macetas: central.macetas.map((maceta) => maceta.nombre === nombreAnterior ? { ...maceta, ...cambios } : maceta) }
+          : central),
+      })))
+    }
+    return resultado
+  }
+
   function elegirMenu(id) {
     if (id === 'ambientes') navegar('/')
     if (id === 'salir') onSalir?.()
@@ -231,6 +249,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
         onVolver={() => navegar('/')}
         onRenombrar={usuario && centralAbierta.central.id ? renombrar : undefined}
         onEliminar={usuario && centralAbierta.central.id ? eliminar : undefined}
+        onEditarMaceta={usuario && centralAbierta.central.id ? cambiarMaceta : undefined}
         onAbrirMaceta={(maceta) => navegar(`${rutaCentral(centralAbierta.central)}/maceta/${encodeURIComponent(maceta.nombre)}`)}
       />
     )

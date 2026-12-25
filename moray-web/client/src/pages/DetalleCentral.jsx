@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Boton, IconoCentral } from '../components/atomos'
 import { TarjetaMaceta } from '../components/moleculas'
+import FormularioEditarMaceta from '../components/organismos/FormularioEditarMaceta'
 import FormularioEliminarCentral from '../components/organismos/FormularioEliminarCentral'
 import FormularioNombreCentral from '../components/organismos/FormularioNombreCentral'
 import { PlantillaPanel } from '../components/plantillas'
@@ -15,9 +16,10 @@ const MACETAS_EJEMPLO = [
   { nombre: 'Peperomia', planta: 'generica', estado: 'bien', conectado: 'Sensor de suelo', suelo: '41 %', aire: '—', agua: '—', nota: 'Sin novedades.' },
 ]
 
-export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver, onAbrirMaceta, onRenombrar, onEliminar }) {
+export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menuOpciones, onMenu, alto, onVolver, onAbrirMaceta, onRenombrar, onEliminar, onEditarMaceta }) {
   const [renombrando, setRenombrando] = useState(false)
   const [eliminando, setEliminando] = useState(false)
+  const [editandoMaceta, setEditandoMaceta] = useState(null)
   const guardada = Boolean(central.id)
   const macetas = (guardada || central.macetas?.length ? central.macetas ?? [] : MACETAS_EJEMPLO).slice(0, 6)
   const ultimaLectura = !guardada ? 'hace 12 s' : central.minutos < 1 ? 'hace menos de 1 min' : `hace ${central.minutos} min`
@@ -34,7 +36,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
           <strong>{nombre}</strong>
         </nav>
 
-        <header className={styles.cabecera}>
+        <header className={styles.cabecera} data-robot>
           <IconoCentral tamano={64} invertido />
           <div className={styles.infoCentral}>
             <p>{ambiente}</p>
@@ -54,7 +56,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
         </div>
 
         <div className={styles.macetas}>
-          {macetas.map((maceta, indice) => <TarjetaMaceta key={`${maceta.nombre}-${indice}`} maceta={maceta} onAbrir={onAbrirMaceta ? () => onAbrirMaceta(maceta) : undefined} />)}
+          {macetas.map((maceta, indice) => <TarjetaMaceta key={`${maceta.nombre}-${indice}`} maceta={maceta} onAbrir={onAbrirMaceta ? () => onAbrirMaceta(maceta) : undefined} onEditar={onEditarMaceta ? () => setEditandoMaceta(maceta) : undefined} />)}
         </div>
 
         {macetas.length < 6 && (
@@ -65,6 +67,7 @@ export default function DetalleCentral({ ambiente = 'Piso 1', central = {}, menu
       </section>
       {renombrando && <FormularioNombreCentral nombreActual={nombre} onClose={() => setRenombrando(false)} onGuardar={onRenombrar} />}
       {eliminando && <FormularioEliminarCentral nombre={nombre} onClose={() => setEliminando(false)} onEliminar={onEliminar} />}
+      {editandoMaceta && <FormularioEditarMaceta maceta={editandoMaceta} onClose={() => setEditandoMaceta(null)} onGuardar={(cambios) => onEditarMaceta(editandoMaceta.nombre, cambios)} />}
     </PlantillaPanel>
   )
 }
