@@ -67,3 +67,9 @@ export const generarCodigo = (token) => pedir('/api/dispositivos/codigo', { meto
 
 export const listarLecturasMaceta = (centralId, nombre, token) =>
   pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/lecturas`, { token })
+
+export const obtenerCuidados = (centralId, nombre, token) =>
+  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/cuidados`, { token })
+
+export const guardarCuidados = (centralId, nombre, datos, token) =>
+  pedir(`/api/centrales/${encodeURIComponent(centralId)}/macetas/${encodeURIComponent(nombre)}/cuidados`, { metodo: 'PUT', datos, token })

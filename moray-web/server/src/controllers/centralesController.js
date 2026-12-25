@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb'
 import { obtenerDB } from '../config/db.js'
+import { cuidadosDe, sensoresDe, validarCuidados } from '../cuidados.js'
 
 export async function listarCentralesNuevas(req, res) {
   const centrales = await obtenerDB().collection('centrales')
@@ -129,6 +130,43 @@ export async function editarMaceta(req, res) {
     await db.collection('lecturas').updateMany({ centralId, maceta: anterior }, { $set: { maceta: nombre } })
   }
   res.json({ ok: true, maceta: { nombre, planta } })
+}
+
+async function macetaDelUsuario(req) {
+  const { id, nombre } = req.params
+  if (!ObjectId.isValid(id)) return {}
+  const db = obtenerDB()
+  const centralId = new ObjectId(id)
+  const central = await db.collection('centrales').findOne({ _id: centralId, usuarioId: req.usuario.id })
+  const indice = central?.macetas?.findIndex((maceta) => maceta.nombre === nombre) ?? -1
+  if (indice < 0) return {}
+  const maceta = central.macetas[indice]
+  const lecturas = Array.isArray(maceta.sensores) && maceta.sensores.length
+    ? []
+    : await db.collection('lecturas').find({ centralId, maceta: nombre }).sort({ fecha: -1 }).limit(20).toArray()
+  return { db, centralId, indice, maceta, sensores: sensoresDe(maceta, lecturas) }
+}
+
+export async function obtenerCuidados(req, res) {
+  const { maceta, sensores } = await macetaDelUsuario(req)
+  if (!maceta) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o la maceta.' })
+  }
+  res.json({ ok: true, ...cuidadosDe(maceta, sensores) })
+}
+
+export async function guardarCuidados(req, res) {
+  const { db, centralId, indice, maceta, sensores } = await macetaDelUsuario(req)
+  if (!maceta) {
+    return res.status(404).json({ ok: false, mensaje: 'No se encontró la central o la maceta.' })
+  }
+  const actuadores = Array.isArray(maceta.actuadores) ? maceta.actuadores : []
+  const { error, cuidados } = validarCuidados(req.body, sensores, actuadores)
+  if (error) {
+    return res.status(400).json({ ok: false, mensaje: error })
+  }
+  await db.collection('centrales').updateOne({ _id: centralId }, { $set: { [`macetas.${indice}.cuidados`]: cuidados } })
+  res.json({ ok: true, ...cuidadosDe({ ...maceta, cuidados }, sensores) })
 }
 
 export async function eliminarCentral(req, res) {

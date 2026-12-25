@@ -1,11 +1,11 @@
 export const SENSORES = {
-  temperatura: { etiqueta: 'Temperatura', unidad: ' °C' },
-  humedad: { etiqueta: 'Humedad', unidad: ' %' },
-  suelo: { etiqueta: 'Suelo', unidad: ' %' },
-  agua: { etiqueta: 'Agua', unidad: ' %' },
-  luz: { etiqueta: 'Luz', unidad: ' lux' },
-  uv: { etiqueta: 'Índice UV', unidad: '' },
-  ph: { etiqueta: 'pH', unidad: '' },
+  temperatura: { etiqueta: 'Temperatura', unidad: ' °C', largo: 'Temperatura' },
+  humedad: { etiqueta: 'Humedad', unidad: ' %', largo: 'Humedad del aire' },
+  suelo: { etiqueta: 'Suelo', unidad: ' %', largo: 'Humedad del suelo' },
+  agua: { etiqueta: 'Agua', unidad: ' %', largo: 'Agua' },
+  luz: { etiqueta: 'Luz', unidad: ' lux', largo: 'Luz' },
+  uv: { etiqueta: 'Índice UV', unidad: '', largo: 'Índice UV' },
+  ph: { etiqueta: 'pH', unidad: '', largo: 'pH' },
 }
 
 const ORDEN = Object.keys(SENSORES)

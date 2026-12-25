@@ -11,4 +11,5 @@ export { default as FormularioEliminarAmbiente } from './FormularioEliminarAmbie
 export { default as FormularioNombreAmbiente } from './FormularioNombreAmbiente'
 export { default as FormularioMaceta } from './FormularioMaceta'
 export { default as FormularioEditarMaceta } from './FormularioEditarMaceta'
+export { default as FormularioCuidados } from './FormularioCuidados'
 export { default as Ventana } from './Ventana'

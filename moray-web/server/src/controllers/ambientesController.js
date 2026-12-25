@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb'
 import { obtenerDB } from '../config/db.js'
+import { cuidadosDe, estadoDe, sensoresDe } from '../cuidados.js'
 
 function minutosDesde(fecha) {
   if (!fecha) return null
@@ -36,10 +37,11 @@ async function centralesParaAmbiente(ambiente, db, usuarioId) {
       macetas: macetas.map((maceta) => {
         const recientes = lecturasPorMaceta.get(maceta.nombre) ?? []
         const lectura = recientes[0]
+        const { rangos } = cuidadosDe(maceta, sensoresDe(maceta, recientes))
         return {
           nombre: maceta.nombre,
           planta: maceta.planta,
-          estado: 'bien',
+          estado: estadoDe(lectura, rangos),
           lecturas: recientes,
           ...(lectura ? { temperatura: lectura.temperatura, humedad: lectura.humedad } : {}),
         }

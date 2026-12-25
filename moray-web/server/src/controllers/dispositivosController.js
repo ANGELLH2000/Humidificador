@@ -1,5 +1,7 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
+import { ObjectId } from 'mongodb'
 import { obtenerDB } from '../config/db.js'
+import { SENSORES, reglasParaCentral } from '../cuidados.js'
 
 const VIGENCIA = 10 * 60 * 1000
 const MAX_FALLOS = 10
@@ -62,4 +64,42 @@ export async function emparejar(req, res) {
     creadoEn: new Date(),
   })
   res.status(201).json({ ok: true, centralId: resultado.insertedId.toString(), clave })
+}
+
+function listaDeActuadores(valor) {
+  if (!Array.isArray(valor)) return []
+  const nombres = valor
+    .filter((nombre) => typeof nombre === 'string')
+    .map((nombre) => nombre.trim())
+    .filter((nombre) => nombre.length >= 1 && nombre.length <= 20 && !/[|;"\\]/.test(nombre))
+  return [...new Set(nombres)].slice(0, 8)
+}
+
+export async function anunciar(req, res) {
+  const clave = req.headers['x-clave']
+  const { centralId, macetas } = req.body ?? {}
+  if (typeof clave !== 'string' || !ObjectId.isValid(centralId) || !Array.isArray(macetas)) {
+    return res.status(400).json({ ok: false, mensaje: 'Anuncio no válido.' })
+  }
+
+  const centrales = obtenerDB().collection('centrales')
+  const central = await centrales.findOne({ _id: new ObjectId(centralId), claveHash: resumir(clave) })
+  if (!central) {
+    return res.status(401).json({ ok: false, mensaje: 'Central no reconocida.' })
+  }
+
+  const propias = Array.isArray(central.macetas) ? central.macetas.map((maceta) => ({ ...maceta })) : []
+  const cambios = {}
+  for (const anuncio of macetas) {
+    const indice = propias.findIndex((maceta) => (maceta.enEquipo ?? maceta.nombre) === anuncio?.maceta)
+    if (indice < 0) continue
+    const sensores = Array.isArray(anuncio.sensores) ? SENSORES.filter((sensor) => anuncio.sensores.includes(sensor)) : []
+    const actuadores = listaDeActuadores(anuncio.actuadores)
+    propias[indice].sensores = sensores
+    propias[indice].actuadores = actuadores
+    cambios[`macetas.${indice}.sensores`] = sensores
+    cambios[`macetas.${indice}.actuadores`] = actuadores
+  }
+  await centrales.updateOne({ _id: central._id }, { $set: { ...cambios, ultimaConexion: new Date() } })
+  res.json({ ok: true, reglas: reglasParaCentral(propias, (maceta) => maceta.sensores ?? []) })
 }

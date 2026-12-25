@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Boton, IconoMaceta } from '../components/atomos'
 import { PlantillaPanel } from '../components/plantillas'
-import { listarLecturasMaceta, listarTodasLasLecturas } from '../services/api'
+import { FormularioCuidados } from '../components/organismos'
+import { guardarCuidados, listarLecturasMaceta, listarTodasLasLecturas, obtenerCuidados } from '../services/api'
 import { adicionalesDe, SENSORES, valoresDe } from '../components/moleculas/sensores'
 import styles from './DetalleMaceta.module.css'
 import { agrupar, trazarCurva } from './curva'
@@ -25,14 +26,14 @@ function horaLocal(fecha, segundos = false) {
   return valor ? valor.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', ...(segundos ? { second: '2-digit' } : {}) }) : '—'
 }
 
-function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
+function GraficaSensor({ clave, lecturas, rango, puntoActivo, alElegirPunto }) {
   const sensor = SENSORES[clave]
   const puntos = agrupar(lecturas.flatMap((lectura, indice) => {
     const valor = valoresDe(lectura).find((medicion) => medicion.clave === clave)
     return valor ? [{ valor: valor.valor, fecha: lectura.fecha, indice }] : []
   }))
 
-  const valores = puntos.map((punto) => punto.valor)
+  const valores = [...puntos.map((punto) => punto.valor), ...(rango ? [rango.min, rango.max] : [])]
   const minimo = Math.min(...valores)
   const maximo = Math.max(...valores)
   const margen = maximo === minimo ? Math.max(Math.abs(maximo) * 0.1, 1) : (maximo - minimo) * 0.12
@@ -48,6 +49,7 @@ function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
   const animadas = useTransicion(posiciones)
   if (!puntos.length) return null
   const pocos = posiciones.length <= 30
+  const alturaDe = (valor) => ABAJO - ((valor - bajo) / (alto - bajo)) * (ABAJO - ARRIBA)
   const divisiones = [0, 0.5, 1].map((fraccion) => ({
     y: ABAJO - fraccion * (ABAJO - ARRIBA),
     valor: bajo + fraccion * (alto - bajo),
@@ -62,8 +64,12 @@ function GraficaSensor({ clave, lecturas, puntoActivo, alElegirPunto }) {
   return (
     <article className={styles.grafica}>
       <h2>{sensor.etiqueta}</h2>
+      {rango && <p className={styles.rangoTexto}>Franja verde: rango ideal, {rango.min} a {rango.max}{sensor.unidad}</p>}
       <div className={styles.areaGrafica}>
         <svg className={styles.svg} viewBox={`0 0 ${ANCHO} ${ALTO}`} role="group" aria-label={`Gráfica de ${sensor.etiqueta}`}>
+          {rango && (
+            <rect x={IZQUIERDA} width={DERECHA - IZQUIERDA} y={alturaDe(rango.max)} height={alturaDe(rango.min) - alturaDe(rango.max)} className={styles.franja} />
+          )}
           {divisiones.map((division, indice) => (
             <g key={indice}>
               <line x1={IZQUIERDA} x2={DERECHA} y1={division.y} y2={division.y} className={styles.rejilla} />
@@ -155,6 +161,37 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
     }
   }, [central?.id, maceta.id, maceta.nombre, token])
 
+  const [cuidados, setCuidados] = useState(null)
+  const [ventanaCuidados, setVentanaCuidados] = useState(false)
+  const [errorCuidados, setErrorCuidados] = useState('')
+
+  useEffect(() => {
+    let vigente = true
+    setCuidados(null)
+    if (!central?.id || !token) return () => { vigente = false }
+    obtenerCuidados(central.id, maceta.nombre, token).then((respuesta) => {
+      if (vigente && respuesta.ok) setCuidados(respuesta)
+    })
+    return () => { vigente = false }
+  }, [central?.id, maceta.nombre, token])
+
+  async function abrirCuidados() {
+    setErrorCuidados('')
+    const respuesta = await obtenerCuidados(central.id, maceta.nombre, token)
+    if (respuesta.ok) {
+      setCuidados(respuesta)
+      setVentanaCuidados(true)
+    } else {
+      setErrorCuidados(respuesta.mensaje || 'No se pudieron cargar los cuidados.')
+    }
+  }
+
+  async function guardarNuevosCuidados(datos) {
+    const respuesta = await guardarCuidados(central.id, maceta.nombre, datos, token)
+    if (respuesta.ok) setCuidados(respuesta)
+    return respuesta
+  }
+
   const [descargando, setDescargando] = useState(false)
   const [errorDescarga, setErrorDescarga] = useState('')
 
@@ -194,10 +231,12 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
             <h1>{maceta.nombre}</h1>
             <p>{cargando ? 'Cargando mediciones...' : ultima ? `Última medición: ${horaLocal(ultima.fecha)}` : error ? 'Mediciones no disponibles' : 'Sin mediciones todavía'}</p>
             {errorDescarga && <p className={styles.errorDescarga} role="alert">{errorDescarga}</p>}
+            {errorCuidados && <p className={styles.errorDescarga} role="alert">{errorCuidados}</p>}
           </div>
-          {lecturas.length > 0 && (
+          {(central?.id || lecturas.length > 0) && (
             <div className={styles.descarga}>
-              <Boton variante="secundario" onClick={descargar} disabled={descargando}>{descargando ? 'Preparando…' : 'Descargar datos'}</Boton>
+              {central?.id && <Boton variante="secundario" onClick={abrirCuidados}>Cuidados</Boton>}
+              {lecturas.length > 0 && <Boton variante="secundario" onClick={descargar} disabled={descargando}>{descargando ? 'Preparando…' : 'Descargar datos'}</Boton>}
             </div>
           )}
         </header>
@@ -221,12 +260,15 @@ export default function DetalleMaceta({ ambiente, central, maceta, token, menuOp
             </section>
             <section className={styles.graficas} aria-label="Historial de mediciones">
               {sensores.map((clave) => (
-                <GraficaSensor key={clave} clave={clave} lecturas={lecturas} puntoActivo={puntoActivo} alElegirPunto={setPuntoActivo} />
+                <GraficaSensor key={clave} clave={clave} lecturas={lecturas} rango={cuidados?.rangos?.[clave]} puntoActivo={puntoActivo} alElegirPunto={setPuntoActivo} />
               ))}
             </section>
           </>
         )}
       </section>
+      {ventanaCuidados && cuidados && (
+        <FormularioCuidados maceta={maceta} cuidados={cuidados} onClose={() => setVentanaCuidados(false)} onGuardar={guardarNuevosCuidados} />
+      )}
     </PlantillaPanel>
   )
 }
