@@ -10,9 +10,6 @@ const FILAS = [
   { sensor: 'temperatura', texto: 'Temperatura', unidad: ' °C' },
   { sensor: 'humedad', texto: 'Humedad del aire', unidad: ' %' },
   { sensor: 'suelo', texto: 'Suelo', unidad: ' %' },
-]
-
-const MAS_FILAS = [
   { sensor: 'luz', texto: 'Luz', unidad: ' lux' },
   { sensor: 'uv', texto: 'Índice UV', unidad: '' },
   { sensor: 'ph', texto: 'pH', unidad: '' },
@@ -23,41 +20,37 @@ function coincide(ficha, palabras) {
   return palabras.every((palabra) => texto.includes(palabra))
 }
 
-function Ficha({ ficha, abierta, onElegir }) {
-  const filas = abierta ? [...FILAS, ...MAS_FILAS] : FILAS
+function Ficha({ ficha }) {
   return (
     <li>
-      <button type="button" data-animar className={`${styles.ficha} ${abierta ? styles.abierta : ''}`} aria-expanded={abierta} onClick={onElegir}>
-        <span className={styles.cabeceraFicha}>
+      <article className={styles.ficha}>
+        <div className={styles.cabeceraFicha}>
           <IconoMaceta planta={ficha.planta} tamano={36} conFondo />
           <span>
             <strong>{ficha.nombre}</strong>
             <small>{ficha.luz}{ficha.propia ? ' · tuya' : ''}</small>
           </span>
-        </span>
-        <span className={styles.filas}>
-          {filas.filter(({ sensor }) => ficha.rangos[sensor]).map(({ sensor, texto, unidad }) => (
+        </div>
+        <div className={styles.filas}>
+          {FILAS.filter(({ sensor }) => ficha.rangos[sensor]).map(({ sensor, texto, unidad }) => (
             <span className={styles.fila} key={sensor}>
               <span>{texto}</span>
               <strong>{ficha.rangos[sensor].min} a {ficha.rangos[sensor].max}{unidad}</strong>
             </span>
           ))}
-          {abierta && (
-            <span className={styles.fila}>
-              <span>Riego</span>
-              <strong>cada {ficha.riego} días</strong>
-            </span>
-          )}
-        </span>
-        {abierta && ficha.descripcion && <span className={styles.descripcion}>{ficha.descripcion}</span>}
-      </button>
+          <span className={styles.fila}>
+            <span>Riego</span>
+            <strong>cada {ficha.riego} días</strong>
+          </span>
+        </div>
+        {ficha.descripcion && <p className={styles.descripcion}>{ficha.descripcion}</p>}
+      </article>
     </li>
   )
 }
 
 export default function Plantas({ fichas = [], cargando = false, error = '', abrirNueva = false, menuOpciones, onMenu, alto, onCrear, onCerrarNueva }) {
   const [busqueda, setBusqueda] = useState('')
-  const [elegida, setElegida] = useState('')
   const [hallado, setHallado] = useState(null)
   const [buscando, setBuscando] = useState(false)
   const [errorBusqueda, setErrorBusqueda] = useState('')
@@ -117,7 +110,7 @@ export default function Plantas({ fichas = [], cargando = false, error = '', abr
               )}
               <ul className={styles.lista}>
                 {visibles.map((ficha) => (
-                  <Ficha key={ficha.id} ficha={ficha} abierta={elegida === ficha.id} onElegir={() => setElegida(elegida === ficha.id ? '' : ficha.id)} />
+                  <Ficha key={ficha.id} ficha={ficha} />
                 ))}
               </ul>
             </>
