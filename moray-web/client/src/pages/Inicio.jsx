@@ -332,6 +332,7 @@ export default function Inicio({ ambientes = AMBIENTES, alto, usuario, onSalir }
             {primeraCentral && espaciosLibres > 0 && (
               <div className={styles.filaCompleta}>
                 <AvisoPaso
+                  titulo="Recomendación:"
                   texto={`agrega tus macetas a la ${primeraCentral.nombre}. Le quedan ${espaciosLibres} espacios.`}
                   
                 />
